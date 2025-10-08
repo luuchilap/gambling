@@ -1,0 +1,136 @@
+import 'dotenv/config';
+import express from 'express';
+import compression from 'compression';
+import { env } from '@/config/environment';
+import logger from '@/config/logger';
+import { securityMiddleware } from '@/common/middleware/security';
+import { corsMiddleware } from '@/common/middleware/cors';
+import { morganMiddleware, requestIdMiddleware } from '@/common/middleware/logging';
+import { generalRateLimiter } from '@/common/middleware/rateLimiter';
+import { errorHandler, notFoundHandler } from '@/common/middleware/errorHandler';
+
+// Import routes
+import authRoutes from '@/modules/auth/routes';
+import userRoutes from '@/modules/users/routes';
+import walletRoutes from '@/modules/wallet/routes';
+import casinoRoutes from '@/modules/casino/routes';
+// import sportsRoutes from '@/modules/sports/routes';
+// import pokerRoutes from '@/modules/poker/routes';
+
+const app = express();
+
+// Trust proxy for accurate IP addresses
+app.set('trust proxy', 1);
+
+// Security middleware
+app.use(securityMiddleware);
+
+// CORS middleware
+app.use(corsMiddleware);
+
+// Compression middleware
+app.use(compression());
+
+// Request ID middleware
+app.use(requestIdMiddleware);
+
+// Logging middleware
+app.use(morganMiddleware);
+
+// Rate limiting
+app.use(generalRateLimiter);
+
+// Body parsing middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Health check endpoint
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Server is healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    environment: env.NODE_ENV,
+  });
+});
+
+// API info (only for root)
+app.get('/api/v1', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Gambling Backend API v1',
+    endpoints: {
+      auth: '/api/v1/auth',
+      users: '/api/v1/users',
+      wallet: '/api/v1/wallet',
+      casino: '/api/v1/casino',
+      sports: '/api/v1/sports',
+      poker: '/api/v1/poker',
+    },
+  });
+});
+
+// API routes
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/wallet', walletRoutes);
+app.use('/api/v1/casino', casinoRoutes);
+// app.use('/api/v1/sports', sportsRoutes);
+// app.use('/api/v1/poker', pokerRoutes);
+
+// 404 handler
+app.use(notFoundHandler);
+
+// Global error handler
+app.use(errorHandler);
+
+// Start server
+const startServer = async () => {
+  try {
+    const server = app.listen(env.PORT, env.HOST, () => {
+      logger.info(`Server running on http://${env.HOST}:${env.PORT}`);
+      logger.info(`Environment: ${env.NODE_ENV}`);
+    });
+
+    // Graceful shutdown
+    const gracefulShutdown = (signal: string) => {
+      logger.info(`Received ${signal}. Starting graceful shutdown...`);
+      
+      server.close(() => {
+        logger.info('HTTP server closed');
+        process.exit(0);
+      });
+
+      // Force close after 30 seconds
+      setTimeout(() => {
+        logger.error('Could not close connections in time, forcefully shutting down');
+        process.exit(1);
+      }, 30000);
+    };
+
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+  } catch (error) {
+    logger.error('Failed to start server:', error);
+    process.exit(1);
+  }
+};
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (error) => {
+  logger.error('Uncaught Exception:', error);
+  process.exit(1);
+});
+
+// Handle unhandled promise rejections
+process.on('unhandledRejection', (reason, promise) => {
+  logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  process.exit(1);
+});
+
+// Start the server
+startServer();
+
+export default app;

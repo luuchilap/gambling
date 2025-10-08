@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: gambling-postgres
+    environment:
+      POSTGRES_DB: gambling_db
+      POSTGRES_USER: gambling_user
+      POSTGRES_PASSWORD: gambling_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - gambling-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: gambling-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - gambling-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gambling-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://gambling_user:gambling_password@postgres:5432/gambling_db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./src:/app/src
+      - ./logs:/app/logs
+    networks:
+      - gambling-network
+    command: npm run dev
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  gambling-network:
+    driver: bridge

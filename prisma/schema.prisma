@@ -1,0 +1,389 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Management
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  username          String?   @unique
+  firstName         String?
+  lastName          String?
+  passwordHash      String?
+  phoneNumber       String?
+  dateOfBirth       DateTime?
+  country           String?
+  city              String?
+  address           String?
+  postalCode        String?
+  
+  // KYC & Verification
+  isEmailVerified   Boolean   @default(false)
+  isPhoneVerified   Boolean   @default(false)
+  isKycVerified     Boolean   @default(false)
+  kycStatus         KycStatus @default(PENDING)
+  kycDocuments      Json?
+  kycVerifiedAt     DateTime?
+  
+  // Account Status
+  status            UserStatus @default(ACTIVE)
+  role              UserRole   @default(PLAYER)
+  isBlocked         Boolean   @default(false)
+  blockedReason     String?
+  blockedAt         DateTime?
+  
+  // Preferences
+  language          String    @default("en")
+  timezone          String    @default("UTC")
+  currency          String    @default("USD")
+  notifications     Json?
+  
+  // Timestamps
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  lastLoginAt       DateTime?
+  
+  // Relations
+  wallet            Wallet?
+  sessions          Session[]
+  transactions      Transaction[]
+  casinoSessions    CasinoSession[]
+  sportsBets        SportsBet[]
+  pokerSessions     PokerSession[]
+  auditLogs         AuditLog[]
+  
+  @@map("users")
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  userId      String
+  token       String   @unique
+  refreshToken String? @unique
+  deviceInfo    Json?
+  ipAddress   String?
+  isActive    Boolean  @default(true)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("sessions")
+}
+
+// Wallet & Transactions
+model Wallet {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  balance         Decimal  @default(0) @db.Decimal(15, 2)
+  bonusBalance    Decimal  @default(0) @db.Decimal(15, 2)
+  currency        String   @default("USD")
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions    Transaction[]
+  
+  @@map("wallets")
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  userId          String
+  walletId        String
+  type            TransactionType
+  amount          Decimal           @db.Decimal(15, 2)
+  balanceBefore   Decimal           @db.Decimal(15, 2)
+  balanceAfter    Decimal           @db.Decimal(15, 2)
+  description     String?
+  reference       String?           @unique
+  metadata        Json?
+  status          TransactionStatus @default(PENDING)
+  processedAt     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet          Wallet            @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  
+  @@map("transactions")
+}
+
+// Casino Games
+model CasinoSession {
+  id              String        @id @default(cuid())
+  userId          String
+  gameType        CasinoGameType
+  gameId          String?
+  betAmount       Decimal       @db.Decimal(15, 2)
+  winAmount       Decimal       @default(0) @db.Decimal(15, 2)
+  status          SessionStatus @default(ACTIVE)
+  gameData        Json?
+  result          Json?
+  startedAt       DateTime     @default(now())
+  endedAt         DateTime?
+  
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("casino_sessions")
+}
+
+// Sports Betting
+model Sport {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  displayName     String
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  events          SportsEvent[]
+  
+  @@map("sports")
+}
+
+model SportsEvent {
+  id              String        @id @default(cuid())
+  sportId         String
+  name            String
+  description     String?
+  startTime       DateTime
+  endTime         DateTime?
+  status          EventStatus  @default(SCHEDULED)
+  homeTeam        String?
+  awayTeam        String?
+  venue           String?
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  sport           Sport         @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  markets         Market[]
+  bets            SportsBet[]
+  
+  @@map("sports_events")
+}
+
+model Market {
+  id              String        @id @default(cuid())
+  eventId         String
+  name            String
+  type            MarketType
+  status          MarketStatus  @default(ACTIVE)
+  odds            Json
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  event           SportsEvent   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  bets            SportsBet[]
+  
+  @@map("markets")
+}
+
+model SportsBet {
+  id              String        @id @default(cuid())
+  userId          String
+  eventId         String
+  marketId        String
+  betType         BetType
+  stake           Decimal       @db.Decimal(15, 2)
+  odds            Decimal       @db.Decimal(8, 3)
+  potentialWin    Decimal       @db.Decimal(15, 2)
+  status          BetStatus     @default(PENDING)
+  result          BetResult?
+  settledAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event           SportsEvent   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  market          Market        @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  
+  @@map("sports_bets")
+}
+
+// Poker
+model PokerRoom {
+  id              String        @id @default(cuid())
+  name            String
+  description     String?
+  type            RoomType      @default(CASH)
+  maxPlayers      Int           @default(9)
+  stakes          Json
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  tables          PokerTable[]
+  
+  @@map("poker_rooms")
+}
+
+model PokerTable {
+  id              String        @id @default(cuid())
+  roomId          String
+  name            String
+  maxPlayers      Int           @default(9)
+  stakes          Json
+  status          TableStatus   @default(WAITING)
+  currentHand     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  room            PokerRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sessions        PokerSession[]
+  
+  @@map("poker_tables")
+}
+
+model PokerSession {
+  id              String        @id @default(cuid())
+  userId          String
+  tableId         String
+  seatNumber      Int
+  chips           Decimal       @db.Decimal(15, 2)
+  status          SessionStatus @default(ACTIVE)
+  gameData        Json?
+  startedAt       DateTime      @default(now())
+  endedAt         DateTime?
+  
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  table           PokerTable    @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  
+  @@map("poker_sessions")
+}
+
+// Audit & Compliance
+model AuditLog {
+  id              String        @id @default(cuid())
+  userId          String?
+  action          String
+  resource        String
+  resourceId      String?
+  oldValues       Json?
+  newValues       Json?
+  ipAddress       String?
+  userAgent       String?
+  createdAt       DateTime      @default(now())
+  
+  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  @@map("audit_logs")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  OPERATOR
+  PLAYER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  PENDING
+}
+
+enum KycStatus {
+  PENDING
+  IN_PROGRESS
+  APPROVED
+  REJECTED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  BET
+  WIN
+  REFUND
+  BONUS
+  PENALTY
+}
+
+enum TransactionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum CasinoGameType {
+  SLOTS
+  BLACKJACK
+  ROULETTE
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum EventStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+  CANCELLED
+  POSTPONED
+}
+
+enum MarketType {
+  MONEYLINE
+  SPREAD
+  TOTAL
+  PROPS
+}
+
+enum MarketStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum BetType {
+  SINGLE
+  ACCUMULATOR
+  SYSTEM
+}
+
+enum BetStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  SETTLED
+  CANCELLED
+}
+
+enum BetResult {
+  WIN
+  LOSE
+  VOID
+  HALF_WIN
+  HALF_LOSE
+}
+
+enum RoomType {
+  CASH
+  TOURNAMENT
+}
+
+enum TableStatus {
+  WAITING
+  ACTIVE
+  PAUSED
+  CLOSED
+}
