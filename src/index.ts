@@ -17,6 +17,7 @@ import userRoutes from './modules/users/routes';
 import walletRoutes from './modules/wallet/routes';
 import casinoRoutes from './modules/casino/routes';
 import sessionsRoutes from './modules/sessions/routes';
+import adminRoutes from './modules/admin/routes';
 // import sportsRoutes from '@/modules/sports/routes';
 // import pokerRoutes from '@/modules/poker/routes';
 
@@ -168,6 +169,7 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/wallet', walletRoutes);
 app.use('/api/v1/casino', casinoRoutes);
 app.use('/api/v1/sessions', sessionsRoutes);
+app.use('/api/v1/admin', adminRoutes);
 // app.use('/api/v1/sports', sportsRoutes);
 // app.use('/api/v1/poker', pokerRoutes);
 

@@ -322,6 +322,10 @@ const options: swaggerJsdoc.Options = {
         description: 'User session management',
       },
       {
+        name: 'Admin',
+        description: 'Administrative management endpoints',
+      },
+      {
         name: 'Health',
         description: 'Health check and API information',
       },
@@ -1630,6 +1634,181 @@ const options: swaggerJsdoc.Options = {
                 }
               }
             }
+          }
+        }
+      },
+      '/api/v1/admin/metrics': {
+        get: {
+          summary: 'Get platform metrics summary',
+          description: 'Retrieve system-wide summary metrics for the admin dashboard',
+          tags: ['Admin'],
+          security: [{ bearerAuth: [] }],
+          responses: {
+            '200': {
+              description: 'Metrics retrieved',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      success: { type: 'boolean', example: true },
+                      message: { type: 'string', example: 'Metrics retrieved' },
+                      data: {
+                        type: 'object',
+                        properties: {
+                          users: { type: 'integer', example: 1200 },
+                          wallets: { type: 'integer', example: 1180 },
+                          transactions: { type: 'integer', example: 32450 },
+                          activeSessions: { type: 'integer', example: 85 }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            '401': { description: 'Unauthorized' },
+            '403': { description: 'Forbidden' }
+          }
+        }
+      },
+      '/api/v1/admin/users': {
+        get: {
+          summary: 'List users',
+          description: 'List users with filters and pagination',
+          tags: ['Admin'],
+          security: [{ bearerAuth: [] }],
+          parameters: [
+            { in: 'query', name: 'page', schema: { type: 'integer', default: 1 } },
+            { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
+            { in: 'query', name: 'role', schema: { type: 'string', enum: ['ADMIN','OPERATOR','PLAYER'] } },
+            { in: 'query', name: 'status', schema: { type: 'string', enum: ['ACTIVE','SUSPENDED','BANNED'] } },
+            { in: 'query', name: 'search', schema: { type: 'string' } }
+          ],
+          responses: {
+            '200': { description: 'Users retrieved' },
+            '401': { description: 'Unauthorized' },
+            '403': { description: 'Forbidden' }
+          }
+        }
+      },
+      '/api/v1/admin/users/{userId}': {
+        patch: {
+          summary: 'Update user admin properties',
+          description: 'Update role, status, or block flag for a user',
+          tags: ['Admin'],
+          security: [{ bearerAuth: [] }],
+          parameters: [
+            { in: 'path', name: 'userId', required: true, schema: { type: 'string', format: 'uuid' } }
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    role: { type: 'string', enum: ['ADMIN','OPERATOR','PLAYER'] },
+                    status: { type: 'string', enum: ['ACTIVE','SUSPENDED','BANNED'] },
+                    isBlocked: { type: 'boolean' }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            '200': { description: 'User updated' },
+            '401': { description: 'Unauthorized' },
+            '403': { description: 'Forbidden' },
+            '404': { description: 'User not found' }
+          }
+        }
+      },
+      '/api/v1/admin/wallet/adjust': {
+        post: {
+          summary: 'Adjust wallet balance',
+          description: 'Admin credit/debit a wallet with an audit reason',
+          tags: ['Admin'],
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['userId','type','amount'],
+                  properties: {
+                    userId: { type: 'string', format: 'uuid' },
+                    type: { type: 'string', enum: ['CREDIT','DEBIT'] },
+                    amount: { type: 'number', minimum: 0.01 },
+                    reason: { type: 'string' },
+                    currency: { type: 'string', example: 'USD' }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            '200': { description: 'Wallet adjusted' },
+            '400': { description: 'Validation error' },
+            '401': { description: 'Unauthorized' },
+            '403': { description: 'Forbidden' },
+            '404': { description: 'Wallet not found' }
+          }
+        }
+      },
+      '/api/v1/admin/transactions': {
+        get: {
+          summary: 'List transactions',
+          description: 'List transactions with filters and pagination',
+          tags: ['Admin'],
+          security: [{ bearerAuth: [] }],
+          parameters: [
+            { in: 'query', name: 'page', schema: { type: 'integer', default: 1 } },
+            { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
+            { in: 'query', name: 'userId', schema: { type: 'string', format: 'uuid' } },
+            { in: 'query', name: 'type', schema: { type: 'string', enum: ['DEPOSIT','WITHDRAWAL','BET','WIN','REFUND','BONUS','PENALTY'] } },
+            { in: 'query', name: 'status', schema: { type: 'string', enum: ['PENDING','PROCESSING','COMPLETED','FAILED','CANCELLED'] } }
+          ],
+          responses: {
+            '200': { description: 'Transactions retrieved' },
+            '401': { description: 'Unauthorized' },
+            '403': { description: 'Forbidden' }
+          }
+        }
+      },
+      '/api/v1/admin/sessions': {
+        get: {
+          summary: 'List sessions',
+          description: 'List sessions with optional user filter',
+          tags: ['Admin'],
+          security: [{ bearerAuth: [] }],
+          parameters: [
+            { in: 'query', name: 'page', schema: { type: 'integer', default: 1 } },
+            { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
+            { in: 'query', name: 'userId', schema: { type: 'string', format: 'uuid' } }
+          ],
+          responses: {
+            '200': { description: 'Sessions retrieved' },
+            '401': { description: 'Unauthorized' },
+            '403': { description: 'Forbidden' }
+          }
+        }
+      },
+      '/api/v1/admin/sessions/{sessionId}': {
+        delete: {
+          summary: 'Revoke a session (admin)',
+          description: 'Revoke a session by ID as an administrator',
+          tags: ['Admin'],
+          security: [{ bearerAuth: [] }],
+          parameters: [
+            { in: 'path', name: 'sessionId', required: true, schema: { type: 'string' } }
+          ],
+          responses: {
+            '200': { description: 'Session revoked' },
+            '401': { description: 'Unauthorized' },
+            '403': { description: 'Forbidden' },
+            '404': { description: 'Session not found' }
           }
         }
       }
