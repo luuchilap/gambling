@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
-import logger from '@/config/logger';
+import logger from '../../config/logger';
 
 export interface AppError extends Error {
   statusCode?: number;

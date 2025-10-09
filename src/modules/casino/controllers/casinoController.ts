@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { slotsService } from '../services/slotsService';
 import { slotsSpinSchema } from '../types';
-import { validateBody } from '@/common/middleware/validation';
-import { asyncHandler } from '@/common/middleware/errorHandler';
-import { authGuard } from '@/common/guards/authGuard';
+import { validateBody } from '../../../common/middleware/validation';
+import { asyncHandler } from '../../../common/middleware/errorHandler';
+import { authGuard } from '../../../common/guards/authGuard';
 
 export class CasinoController {
   /**

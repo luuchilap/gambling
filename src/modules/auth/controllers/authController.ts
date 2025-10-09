@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { authService } from '../services/authService';
-import { asyncHandler } from '@/common/middleware/errorHandler';
-import { authGuard } from '@/common/guards/authGuard';
+import { asyncHandler } from '../../../common/middleware/errorHandler';
+import { authGuard } from '../../../common/guards/authGuard';
 
 export class AuthController {
   /**

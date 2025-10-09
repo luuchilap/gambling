@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { sessionsService } from '../services/sessionsService';
-import { asyncHandler } from '@/common/middleware/errorHandler';
-import { authGuard } from '@/common/guards/authGuard';
+import { asyncHandler } from '../../../common/middleware/errorHandler';
+import { authGuard } from '../../../common/guards/authGuard';
 
 export class SessionsController {
   list = [

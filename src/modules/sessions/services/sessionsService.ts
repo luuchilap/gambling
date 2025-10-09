@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
-import redisClient from '@/config/redis';
-import { CustomError } from '@/common/middleware/errorHandler';
+import redisClient from '../../../config/redis';
+import { CustomError } from '../../../common/middleware/errorHandler';
 
 const prisma = new PrismaClient();
 

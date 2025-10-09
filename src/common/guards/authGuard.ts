@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
-import { env } from '@/config/environment';
-import { CustomError } from '@/common/middleware/errorHandler';
-import { JwtPayload } from '@/modules/auth/types';
+import { env } from '../../config/environment';
+import { CustomError } from '../middleware/errorHandler';
+import { JwtPayload } from '../../modules/auth/types';
 
 const prisma = new PrismaClient();
 

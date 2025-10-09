@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { UpdateProfileInput, SubmitKycInput } from '../types';
-import { CustomError } from '@/common/middleware/errorHandler';
+import { CustomError } from '../../../common/middleware/errorHandler';
 
 const prisma = new PrismaClient();
 

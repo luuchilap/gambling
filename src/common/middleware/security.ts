@@ -1,5 +1,5 @@
 import helmet from 'helmet';
-import { env } from '@/config/environment';
+import { env } from '../../config/environment';
 
 export const securityMiddleware = helmet({
   contentSecurityPolicy: env.HELMET_CSP_ENABLED ? {

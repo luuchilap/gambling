@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
-import { CustomError } from '@/common/middleware/errorHandler';
-import logger from '@/config/logger';
+import { CustomError } from '../../../common/middleware/errorHandler';
+import logger from '../../../config/logger';
 import { 
   DepositInput, 
   WithdrawalInput, 
