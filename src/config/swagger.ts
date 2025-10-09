@@ -1683,7 +1683,12 @@ const options: swaggerJsdoc.Options = {
             { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
             { in: 'query', name: 'role', schema: { type: 'string', enum: ['ADMIN','OPERATOR','PLAYER'] } },
             { in: 'query', name: 'status', schema: { type: 'string', enum: ['ACTIVE','SUSPENDED','BANNED'] } },
-            { in: 'query', name: 'search', schema: { type: 'string' } }
+            { in: 'query', name: 'search', schema: { type: 'string' } },
+            { in: 'query', name: 'isBlocked', schema: { type: 'boolean' } },
+            { in: 'query', name: 'startDate', schema: { type: 'string', format: 'date-time' } },
+            { in: 'query', name: 'endDate', schema: { type: 'string', format: 'date-time' } },
+            { in: 'query', name: 'sortBy', schema: { type: 'string', enum: ['createdAt','email','lastLoginAt'], default: 'createdAt' } },
+            { in: 'query', name: 'sortDir', schema: { type: 'string', enum: ['asc','desc'], default: 'desc' } }
           ],
           responses: {
             '200': { description: 'Users retrieved' },
@@ -1768,7 +1773,13 @@ const options: swaggerJsdoc.Options = {
             { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
             { in: 'query', name: 'userId', schema: { type: 'string', format: 'uuid' } },
             { in: 'query', name: 'type', schema: { type: 'string', enum: ['DEPOSIT','WITHDRAWAL','BET','WIN','REFUND','BONUS','PENALTY'] } },
-            { in: 'query', name: 'status', schema: { type: 'string', enum: ['PENDING','PROCESSING','COMPLETED','FAILED','CANCELLED'] } }
+            { in: 'query', name: 'status', schema: { type: 'string', enum: ['PENDING','PROCESSING','COMPLETED','FAILED','CANCELLED'] } },
+            { in: 'query', name: 'minAmount', schema: { type: 'number' } },
+            { in: 'query', name: 'maxAmount', schema: { type: 'number' } },
+            { in: 'query', name: 'startDate', schema: { type: 'string', format: 'date-time' } },
+            { in: 'query', name: 'endDate', schema: { type: 'string', format: 'date-time' } },
+            { in: 'query', name: 'sortBy', schema: { type: 'string', enum: ['createdAt','amount'], default: 'createdAt' } },
+            { in: 'query', name: 'sortDir', schema: { type: 'string', enum: ['asc','desc'], default: 'desc' } }
           ],
           responses: {
             '200': { description: 'Transactions retrieved' },
@@ -1786,7 +1797,10 @@ const options: swaggerJsdoc.Options = {
           parameters: [
             { in: 'query', name: 'page', schema: { type: 'integer', default: 1 } },
             { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
-            { in: 'query', name: 'userId', schema: { type: 'string', format: 'uuid' } }
+            { in: 'query', name: 'userId', schema: { type: 'string', format: 'uuid' } },
+            { in: 'query', name: 'isActive', schema: { type: 'boolean' } },
+            { in: 'query', name: 'startDate', schema: { type: 'string', format: 'date-time' } },
+            { in: 'query', name: 'endDate', schema: { type: 'string', format: 'date-time' } }
           ],
           responses: {
             '200': { description: 'Sessions retrieved' },

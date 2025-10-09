@@ -22,12 +22,18 @@ class AdminService {
   }
 
   async listUsers(query: ListUsersQuery) {
-    const { page = 1, limit = 20, role, status, search } = query;
+    const { page = 1, limit = 20, role, status, search, isBlocked, startDate, endDate, sortBy = 'createdAt', sortDir = 'desc' } = query;
     const skip = (page - 1) * limit;
 
     const where: any = {};
     if (role) where.role = role;
     if (status) where.status = status;
+    if (typeof isBlocked !== 'undefined') where.isBlocked = isBlocked;
+    if (startDate || endDate) {
+      where.createdAt = {};
+      if (startDate) where.createdAt.gte = new Date(startDate);
+      if (endDate) where.createdAt.lte = new Date(endDate);
+    }
     if (search) {
       where.OR = [
         { email: { contains: search, mode: 'insensitive' } },
@@ -35,8 +41,11 @@ class AdminService {
       ];
     }
 
+    const orderBy: any = {};
+    orderBy[sortBy] = sortDir;
+
     const [users, total] = await Promise.all([
-      prisma.user.findMany({ where, skip, take: limit, orderBy: { createdAt: 'desc' } }),
+      prisma.user.findMany({ where, skip, take: limit, orderBy }),
       prisma.user.count({ where }),
     ]);
 
@@ -114,15 +123,28 @@ class AdminService {
   }
 
   async listTransactions(query: ListTransactionsQuery) {
-    const { page = 1, limit = 20, type, status, userId } = query;
+    const { page = 1, limit = 20, type, status, userId, minAmount, maxAmount, startDate, endDate, sortBy = 'createdAt', sortDir = 'desc' } = query;
     const skip = (page - 1) * limit;
     const where: any = {};
     if (type) where.type = type;
     if (status) where.status = status;
     if (userId) where.userId = userId;
+    if (minAmount || maxAmount) {
+      where.amount = {};
+      if (minAmount) where.amount.gte = minAmount;
+      if (maxAmount) where.amount.lte = maxAmount;
+    }
+    if (startDate || endDate) {
+      where.createdAt = {};
+      if (startDate) where.createdAt.gte = new Date(startDate);
+      if (endDate) where.createdAt.lte = new Date(endDate);
+    }
+
+    const orderBy: any = {};
+    orderBy[sortBy] = sortDir;
 
     const [list, total] = await Promise.all([
-      prisma.transaction.findMany({ where, skip, take: limit, orderBy: { createdAt: 'desc' } }),
+      prisma.transaction.findMany({ where, skip, take: limit, orderBy }),
       prisma.transaction.count({ where }),
     ]);
     return {
@@ -133,10 +155,16 @@ class AdminService {
   }
 
   async listSessions(query: ListSessionsQuery) {
-    const { page = 1, limit = 20, userId } = query;
+    const { page = 1, limit = 20, userId, isActive, startDate, endDate } = query;
     const skip = (page - 1) * limit;
     const where: any = {};
     if (userId) where.userId = userId;
+    if (typeof isActive !== 'undefined') where.isActive = isActive;
+    if (startDate || endDate) {
+      where.createdAt = {};
+      if (startDate) where.createdAt.gte = new Date(startDate);
+      if (endDate) where.createdAt.lte = new Date(endDate);
+    }
     const [sessions, total] = await Promise.all([
       prisma.session.findMany({ where, skip, take: limit, orderBy: { createdAt: 'desc' } }),
       prisma.session.count({ where }),
