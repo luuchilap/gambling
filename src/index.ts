@@ -14,6 +14,7 @@ import authRoutes from '@/modules/auth/routes';
 import userRoutes from '@/modules/users/routes';
 import walletRoutes from '@/modules/wallet/routes';
 import casinoRoutes from '@/modules/casino/routes';
+import sessionsRoutes from '@/modules/sessions/routes';
 // import sportsRoutes from '@/modules/sports/routes';
 // import pokerRoutes from '@/modules/poker/routes';
 
@@ -65,6 +66,7 @@ app.get('/api/v1', (_req, res) => {
       users: '/api/v1/users',
       wallet: '/api/v1/wallet',
       casino: '/api/v1/casino',
+      sessions: '/api/v1/sessions',
       sports: '/api/v1/sports',
       poker: '/api/v1/poker',
     },
@@ -76,6 +78,7 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/wallet', walletRoutes);
 app.use('/api/v1/casino', casinoRoutes);
+app.use('/api/v1/sessions', sessionsRoutes);
 // app.use('/api/v1/sports', sportsRoutes);
 // app.use('/api/v1/poker', pokerRoutes);
 
@@ -130,7 +133,9 @@ process.on('unhandledRejection', (reason, promise) => {
   process.exit(1);
 });
 
-// Start the server
-startServer();
+// Start the server only if not in test environment
+if (env.NODE_ENV !== 'test') {
+  startServer();
+}
 
 export default app;

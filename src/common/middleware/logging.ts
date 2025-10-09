@@ -1,6 +1,5 @@
 import morgan from 'morgan';
 import { Request, Response } from 'express';
-import logger from '@/config/logger';
 
 // Custom token for request ID
 morgan.token('requestId', (req: Request) => {
@@ -19,6 +18,8 @@ const morganFormat = ':remote-addr - :remote-user [:date[clf]] ":method :url HTT
 export const morganMiddleware = morgan(morganFormat, {
   stream: {
     write: (message: string) => {
+      // Import logger dynamically to allow mocking
+      const logger = require('@/config/logger').default;
       logger.info(message.trim());
     },
   },

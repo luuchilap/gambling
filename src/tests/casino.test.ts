@@ -6,7 +6,6 @@ const prisma = new PrismaClient();
 
 describe('Casino', () => {
   let accessToken: string;
-  let userId: string;
 
   beforeAll(async () => {
     // Create test user and get token
@@ -26,7 +25,6 @@ describe('Casino', () => {
       .send(userData);
 
     accessToken = registerResponse.body.data.tokens.accessToken;
-    userId = registerResponse.body.data.user.id;
 
     // Add some funds to wallet
     await request(app)

@@ -5,7 +5,6 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 describe('Authentication', () => {
-  let testUser: any;
   let accessToken: string;
   let refreshToken: string;
 
@@ -45,7 +44,6 @@ describe('Authentication', () => {
       expect(response.body.data.tokens.accessToken).toBeDefined();
       expect(response.body.data.tokens.refreshToken).toBeDefined();
 
-      testUser = response.body.data.user;
       accessToken = response.body.data.tokens.accessToken;
       refreshToken = response.body.data.tokens.refreshToken;
     });
