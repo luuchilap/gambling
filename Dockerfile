@@ -1,57 +1,45 @@
-# Multi-stage build for production optimization
+# Multi-stage production build
 FROM node:18-alpine AS base
-
-# Install dependencies only when needed
-FROM base AS deps
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
+# Install dependencies (with or without lockfile)
+FROM base AS deps
+WORKDIR /app
+# Copy package manifests; package-lock.json is optional
+COPY package.json package-lock.json* ./
+# Install deps: prefer npm ci when lockfile exists, otherwise npm install
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # Build stage
 FROM base AS builder
 WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-RUN npm ci
-
-# Copy source code
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Generate Prisma client
+# Generate Prisma client and build TS (with alias rewrite)
 RUN npx prisma generate
-
-# Build the application
 RUN npm run build
 
-# Production stage
-FROM base AS runner
+# Prune devDependencies for smaller runtime image
+FROM base AS prune
 WORKDIR /app
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
+RUN npm prune --omit=dev
 
-# Create non-root user
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 gambling
+# Runtime stage
+FROM node:18-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
 
-# Copy built application
-COPY --from=builder --chown=gambling:nodejs /app/dist ./dist
-COPY --from=builder --chown=gambling:nodejs /app/node_modules ./node_modules
-COPY --from=builder --chown=gambling:nodejs /app/package*.json ./
-COPY --from=builder --chown=gambling:nodejs /app/prisma ./prisma
+# Copy production node_modules, dist and prisma artifacts
+COPY --from=prune /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/package.json ./
 
-# Create logs directory
-RUN mkdir -p logs && chown gambling:nodejs logs
+# Healthcheck
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3000/health', r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
 
-# Switch to non-root user
-USER gambling
-
-# Expose port
 EXPOSE 3000
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
-
-# Start the application
-CMD ["npm", "start"]
+CMD ["node", "dist/index.js"]
