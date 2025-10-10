@@ -92,6 +92,7 @@ router.get('/', sessionsController.list);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
+router.get('/:sessionId', sessionsController.get);
 router.delete('/:sessionId', sessionsController.revoke);
 
 /**

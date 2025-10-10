@@ -281,6 +281,105 @@ export class SlotsService {
     const payoutTable = SLOTS_CONFIG.payouts[firstSymbol as keyof typeof SLOTS_CONFIG.payouts] ?? [];
     return payoutTable[count - 2] || 0; // count-2 because array is 0-indexed for 2+ matches
   }
+
+  /**
+   * Get game history
+   */
+  async getGameHistory(userId: string, query: any) {
+    const page = parseInt(query.page as string) || 1;
+    const limit = Math.min(parseInt(query.limit as string) || 10, 100);
+    const gameType = query.gameType as string;
+    const status = query.status as string;
+    const startDate = query.startDate as string;
+    const endDate = query.endDate as string;
+
+    const where: any = { userId };
+    
+    if (gameType) {
+      where.gameType = gameType;
+    }
+    
+    if (status) {
+      where.status = status;
+    }
+    
+    if (startDate || endDate) {
+      where.startedAt = {};
+      if (startDate) {
+        where.startedAt.gte = new Date(startDate);
+      }
+      if (endDate) {
+        where.startedAt.lte = new Date(endDate);
+      }
+    }
+
+    const [games, total] = await Promise.all([
+      prisma.casinoSession.findMany({
+        where,
+        orderBy: { startedAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true,
+          gameType: true,
+          betAmount: true,
+          winAmount: true,
+          status: true,
+          startedAt: true,
+        },
+      }),
+      prisma.casinoSession.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      success: true,
+      message: 'Game history retrieved successfully',
+      data: {
+        games: games.map(game => ({
+          id: game.id,
+          gameType: game.gameType,
+          betAmount: Number(game.betAmount),
+          winAmount: Number(game.winAmount),
+          status: game.status,
+          createdAt: game.startedAt,
+        })),
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages,
+        },
+      },
+    };
+  }
+
+  /**
+   * Get casino statistics
+   */
+  async getStats(userId: string) {
+    const stats = await prisma.casinoSession.aggregate({
+      where: { userId },
+      _count: { id: true },
+      _sum: { betAmount: true, winAmount: true },
+      _avg: { betAmount: true, winAmount: true },
+    });
+
+    return {
+      success: true,
+      message: 'Casino statistics retrieved successfully',
+      data: {
+        stats: {
+          totalGames: stats._count.id || 0,
+          totalBet: Number(stats._sum.betAmount) || 0,
+          totalWin: Number(stats._sum.winAmount) || 0,
+          averageBet: Number(stats._avg.betAmount) || 0,
+          averageWin: Number(stats._avg.winAmount) || 0,
+        },
+      },
+    };
+  }
 }
 
 export const slotsService = new SlotsService();

@@ -169,4 +169,57 @@ router.post('/slots/spin',
  */
 router.get('/history', casinoController.getGameHistory);
 
+/**
+ * @swagger
+ * /api/v1/casino/stats:
+ *   get:
+ *     summary: Get casino statistics
+ *     description: Retrieve the user's casino game statistics
+ *     tags: [Casino]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Casino statistics retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Casino statistics retrieved successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     stats:
+ *                       type: object
+ *                       properties:
+ *                         totalGames:
+ *                           type: integer
+ *                           example: 150
+ *                         totalBet:
+ *                           type: number
+ *                           example: 2500.00
+ *                         totalWin:
+ *                           type: number
+ *                           example: 2200.00
+ *                         averageBet:
+ *                           type: number
+ *                           example: 16.67
+ *                         averageWin:
+ *                           type: number
+ *                           example: 14.67
+ *       401:
+ *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get('/stats', casinoController.getStats);
+
 export default router;

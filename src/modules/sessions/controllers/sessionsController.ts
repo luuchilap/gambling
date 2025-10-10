@@ -28,6 +28,15 @@ export class SessionsController {
       res.status(200).json({ success: true, message: 'All sessions revoked', data: result });
     }),
   ];
+
+  get = [
+    authGuard,
+    asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
+      const { sessionId } = req.params as { sessionId: string };
+      const session = await sessionsService.getSession(req.user!.id, sessionId);
+      res.status(200).json({ success: true, message: 'Session details', data: { session } });
+    }),
+  ];
 }
 
 export const sessionsController = new SessionsController();
