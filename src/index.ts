@@ -1,20 +1,23 @@
 import 'dotenv/config';
 import express from 'express';
 import compression from 'compression';
-import { env } from '@/config/environment';
-import logger from '@/config/logger';
-import { securityMiddleware } from '@/common/middleware/security';
-import { corsMiddleware } from '@/common/middleware/cors';
-import { morganMiddleware, requestIdMiddleware } from '@/common/middleware/logging';
-import { generalRateLimiter } from '@/common/middleware/rateLimiter';
-import { errorHandler, notFoundHandler } from '@/common/middleware/errorHandler';
+import swaggerUi from 'swagger-ui-express';
+import { env } from './config/environment';
+import logger from './config/logger';
+import { swaggerSpec } from './config/swagger';
+import { securityMiddleware } from './common/middleware/security';
+import { corsMiddleware } from './common/middleware/cors';
+import { morganMiddleware, requestIdMiddleware } from './common/middleware/logging';
+import { generalRateLimiter } from './common/middleware/rateLimiter';
+import { errorHandler, notFoundHandler } from './common/middleware/errorHandler';
 
 // Import routes
-import authRoutes from '@/modules/auth/routes';
-import userRoutes from '@/modules/users/routes';
-import walletRoutes from '@/modules/wallet/routes';
-import casinoRoutes from '@/modules/casino/routes';
-import sessionsRoutes from '@/modules/sessions/routes';
+import authRoutes from './modules/auth/routes';
+import userRoutes from './modules/users/routes';
+import walletRoutes from './modules/wallet/routes';
+import casinoRoutes from './modules/casino/routes';
+import sessionsRoutes from './modules/sessions/routes';
+import adminRoutes from './modules/admin/routes';
 // import sportsRoutes from '@/modules/sports/routes';
 // import pokerRoutes from '@/modules/poker/routes';
 
@@ -45,7 +48,52 @@ app.use(generalRateLimiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health check endpoint
+// JSON parsing error handler
+app.use((error: any, _req: any, res: any, next: any) => {
+  if (error instanceof SyntaxError && 'body' in error) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        message: 'Invalid JSON format',
+        statusCode: 400,
+      },
+    });
+  }
+  next(error);
+});
+
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Health check
+ *     description: Check if the server is running and healthy
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: Server is healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Server is healthy
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                   example: '2023-01-01T00:00:00.000Z'
+ *                 uptime:
+ *                   type: number
+ *                   example: 3600.5
+ *                 environment:
+ *                   type: string
+ *                   example: development
+ */
 app.get('/health', (_req, res) => {
   res.status(200).json({
     success: true,
@@ -56,11 +104,67 @@ app.get('/health', (_req, res) => {
   });
 });
 
-// API info (only for root)
+// Swagger Documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: '.swagger-ui .topbar { display: none }',
+  customSiteTitle: 'Gambling Backend API Documentation',
+  customfavIcon: '/favicon.ico',
+}));
+
+/**
+ * @swagger
+ * /api/v1:
+ *   get:
+ *     summary: API information
+ *     description: Get information about the API and available endpoints
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: API information retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Gambling Backend API v1
+ *                 documentation:
+ *                   type: string
+ *                   example: /api-docs
+ *                 endpoints:
+ *                   type: object
+ *                   properties:
+ *                     auth:
+ *                       type: string
+ *                       example: /api/v1/auth
+ *                     users:
+ *                       type: string
+ *                       example: /api/v1/users
+ *                     wallet:
+ *                       type: string
+ *                       example: /api/v1/wallet
+ *                     casino:
+ *                       type: string
+ *                       example: /api/v1/casino
+ *                     sessions:
+ *                       type: string
+ *                       example: /api/v1/sessions
+ *                     sports:
+ *                       type: string
+ *                       example: /api/v1/sports
+ *                     poker:
+ *                       type: string
+ *                       example: /api/v1/poker
+ */
 app.get('/api/v1', (_req, res) => {
   res.status(200).json({
     success: true,
     message: 'Gambling Backend API v1',
+    documentation: '/api-docs',
     endpoints: {
       auth: '/api/v1/auth',
       users: '/api/v1/users',
@@ -79,6 +183,7 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/wallet', walletRoutes);
 app.use('/api/v1/casino', casinoRoutes);
 app.use('/api/v1/sessions', sessionsRoutes);
+app.use('/api/v1/admin', adminRoutes);
 // app.use('/api/v1/sports', sportsRoutes);
 // app.use('/api/v1/poker', pokerRoutes);
 

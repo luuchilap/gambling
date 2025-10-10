@@ -1,11 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { PrismaClient } from '@prisma/client';
-import { env } from '@/config/environment';
-import { CustomError } from '@/common/middleware/errorHandler';
-import { JwtPayload } from '@/modules/auth/types';
+import prisma from '../../config/database';
+import { env } from '../../config/environment';
+import { CustomError } from '../middleware/errorHandler';
+import { JwtPayload } from '../../modules/auth/types';
 
-const prisma = new PrismaClient();
 
 // Extend Request interface to include user
 declare global {

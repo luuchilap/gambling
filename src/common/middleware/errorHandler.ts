@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
-import logger from '@/config/logger';
+import logger from '../../config/logger';
 
 export interface AppError extends Error {
   statusCode?: number;
@@ -35,6 +35,10 @@ export const errorHandler = (
   if (error instanceof ZodError) {
     statusCode = 400;
     message = 'Validation Error';
+    isOperational = true;
+  } else if (error instanceof SyntaxError && 'body' in error) {
+    statusCode = 400;
+    message = 'Invalid JSON format';
     isOperational = true;
   } else if (error instanceof Prisma.PrismaClientKnownRequestError) {
     statusCode = 400;

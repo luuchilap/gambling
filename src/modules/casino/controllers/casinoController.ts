@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { slotsService } from '../services/slotsService';
 import { slotsSpinSchema } from '../types';
-import { validateBody } from '@/common/middleware/validation';
-import { asyncHandler } from '@/common/middleware/errorHandler';
-import { authGuard } from '@/common/guards/authGuard';
+import { validateBody } from '../../../common/middleware/validation';
+import { asyncHandler } from '../../../common/middleware/errorHandler';
+import { authGuard } from '../../../common/guards/authGuard';
 
 export class CasinoController {
   /**
@@ -23,21 +23,20 @@ export class CasinoController {
    */
   getGameHistory = [
     authGuard,
-    asyncHandler(async (_req: Request, res: Response, _next: NextFunction) => {
-      // TODO: Implement game history retrieval
-      res.status(200).json({
-        success: true,
-        message: 'Game history retrieved successfully',
-        data: {
-          games: [],
-          pagination: {
-            page: 1,
-            limit: 20,
-            total: 0,
-            totalPages: 0,
-          },
-        },
-      });
+    asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
+      const result = await slotsService.getGameHistory(req.user!.id, req.query);
+      res.status(200).json(result);
+    }),
+  ];
+
+  /**
+   * Get casino statistics
+   */
+  getStats = [
+    authGuard,
+    asyncHandler(async (req: Request, res: Response, _next: NextFunction) => {
+      const result = await slotsService.getStats(req.user!.id);
+      res.status(200).json(result);
     }),
   ];
 }

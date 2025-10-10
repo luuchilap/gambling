@@ -1,29 +1,40 @@
 {
   "info": {
     "name": "Gambling Backend API",
-    "description": "Comprehensive API collection for the gambling backend server",
+    "description": "Comprehensive API collection for the gambling backend server with all endpoints, authentication, wallet management, casino games, and session management",
+    "version": "2.0.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:3000",
-      "type": "string"
+      "type": "string",
+      "description": "Base URL for the API"
     },
     {
       "key": "accessToken",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "JWT access token for authentication"
     },
     {
       "key": "refreshToken",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "JWT refresh token for token renewal"
     },
     {
       "key": "userId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Current user ID"
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "type": "string",
+      "description": "Current session ID"
     }
   ],
   "item": [
@@ -152,6 +163,31 @@
               }
             }
           ]
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword123\",\n  \"confirmPassword\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "change-password"]
+            }
+          }
         },
         {
           "name": "Logout",
@@ -343,9 +379,136 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/casino/history",
+              "raw": "{{baseUrl}}/api/v1/casino/history?page=1&limit=20&gameType=SLOTS&status=COMPLETED",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "casino", "history"]
+              "path": ["api", "v1", "casino", "history"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "gameType",
+                  "value": "SLOTS",
+                  "description": "Game type filter"
+                },
+                {
+                  "key": "status",
+                  "value": "COMPLETED",
+                  "description": "Game status filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Casino Statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/casino/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "casino", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "List Active Sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sessions"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data.sessions && response.data.sessions.length > 0) {",
+                  "        pm.collectionVariables.set('sessionId', response.data.sessions[0].id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Session Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sessions", "{{sessionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Revoke Specific Session",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sessions", "{{sessionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Revoke All Sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions/revoke-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sessions", "revoke-all"]
             }
           }
         }
@@ -359,9 +522,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/health",
+              "raw": "{{baseUrl}}/api/v1/health",
               "host": ["{{baseUrl}}"],
-              "path": ["health"]
+              "path": ["api", "v1", "health"]
             }
           }
         },
@@ -370,9 +533,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1",
+              "raw": "{{baseUrl}}/api/v1/",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1"]
+              "path": ["api", "v1", ""]
             }
           }
         }

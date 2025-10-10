@@ -1,8 +1,7 @@
-import { PrismaClient } from '@prisma/client';
-import redisClient from '@/config/redis';
-import { CustomError } from '@/common/middleware/errorHandler';
+import prisma from '../../../config/database';
+import redisClient from '../../../config/redis';
+import { CustomError } from '../../../common/middleware/errorHandler';
 
-const prisma = new PrismaClient();
 
 export class SessionsService {
   async listUserSessions(userId: string) {
@@ -69,6 +68,31 @@ export class SessionsService {
     }
 
     return { count: active.length };
+  }
+
+  async getSession(userId: string, sessionId: string) {
+    const session = await prisma.session.findUnique({
+      where: { id: sessionId },
+      select: {
+        id: true,
+        token: true,
+        deviceInfo: true,
+        ipAddress: true,
+        isActive: true,
+        expiresAt: true,
+        createdAt: true,
+        updatedAt: true,
+        userId: true,
+      },
+    });
+
+    if (!session || session.userId !== userId) {
+      throw new CustomError('Session not found', 404);
+    }
+
+    // Remove userId from response
+    const { userId: _, ...sessionData } = session;
+    return sessionData;
   }
 }
 

@@ -1,5 +1,5 @@
 import cors from 'cors';
-import { env } from '@/config/environment';
+import { env } from '../../config/environment';
 
 export const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
@@ -15,7 +15,7 @@ export const corsOptions = {
     }
   },
   credentials: env.CORS_CREDENTIALS,
-  optionsSuccessStatus: 200,
+  optionsSuccessStatus: 204,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
 };

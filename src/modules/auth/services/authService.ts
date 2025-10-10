@@ -2,9 +2,9 @@ import bcrypt from 'bcryptjs';
 import { sign, verify, Secret, SignOptions } from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import { PrismaClient } from '@prisma/client';
-import { env } from '@/config/environment';
-import logger from '@/config/logger';
-import { CustomError } from '@/common/middleware/errorHandler';
+import { env } from '../../../config/environment';
+import logger from '../../../config/logger';
+import { CustomError } from '../../../common/middleware/errorHandler';
 import { 
   RegisterInput, 
   LoginInput, 

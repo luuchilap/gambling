@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client';
-import { CustomError } from '@/common/middleware/errorHandler';
-import logger from '@/config/logger';
+import prisma from '../../../config/database';
+import { CustomError } from '../../../common/middleware/errorHandler';
+import logger from '../../../config/logger';
 import { 
   DepositInput, 
   WithdrawalInput, 
@@ -11,7 +11,6 @@ import {
   TransactionHistoryResponse 
 } from '../types';
 
-const prisma = new PrismaClient();
 
 export class WalletService {
   /**

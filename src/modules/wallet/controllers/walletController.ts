@@ -6,9 +6,9 @@ import {
   transferSchema, 
   transactionHistorySchema 
 } from '../types';
-import { validateBody, validateQuery } from '@/common/middleware/validation';
-import { asyncHandler } from '@/common/middleware/errorHandler';
-import { authGuard } from '@/common/guards/authGuard';
+import { validateBody, validateQuery } from '../../../common/middleware/validation';
+import { asyncHandler } from '../../../common/middleware/errorHandler';
+import { authGuard } from '../../../common/guards/authGuard';
 
 export class WalletController {
   /**
