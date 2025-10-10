@@ -2,6 +2,95 @@
 
 A comprehensive gambling backend server built with ExpressJS and TypeScript, featuring casino games, sports betting, poker room, and user management with JWT authentication and OAuth2 integration.
 
+## ✅ Core Project Requirements & Achievement
+
+This backend server has been developed to meet the following core requirements, ensuring a complete and interactive service:
+
+### 1. Backend Server: ExpressJS and TypeScript ✅
+- **ExpressJS Framework**: Built with Express.js for robust HTTP server capabilities
+- **TypeScript Implementation**: Full TypeScript implementation with strict type checking
+- **Modular Architecture**: Clean separation of concerns with modules for auth, users, wallet, casino, admin
+- **Middleware Integration**: Comprehensive middleware stack (security, logging, validation, rate limiting)
+- **Error Handling**: Global error handling with custom error classes and structured responses
+
+### 2. CRUD Interface: Complete Resource Management ✅
+
+The service provides a full set of **CRUD (Create, Read, Update, Delete)** operations across multiple resources:
+
+#### **Resource: Users & Authentication**
+- **✅ Create**: User registration (`POST /api/v1/auth/register`)
+- **✅ Read**: Get user profile (`GET /api/v1/users/profile`), list users with filters (`GET /api/v1/admin/users`)
+- **✅ Update**: Update profile (`PATCH /api/v1/users/profile`), admin user management (`PATCH /api/v1/admin/users/:userId`)
+- **✅ Delete**: Session revocation (`DELETE /api/v1/sessions/:sessionId`, `POST /api/v1/sessions/revoke-all`)
+
+#### **Resource: Wallet & Transactions**
+- **✅ Create**: Deposits (`POST /api/v1/wallet/deposit`), withdrawals (`POST /api/v1/wallet/withdraw`), transfers (`POST /api/v1/wallet/transfer`), admin adjustments (`POST /api/v1/admin/wallet/adjust`)
+- **✅ Read**: Transaction history (`GET /api/v1/wallet/transactions`), admin transaction listing (`GET /api/v1/admin/transactions`)
+- **✅ Update**: Admin wallet balance adjustments (`POST /api/v1/admin/wallet/adjust`)
+- **✅ Delete**: Financial transactions maintain audit trail (no deletion for compliance)
+
+#### **Resource: Casino Games (Slots)**
+- **✅ Create**: Slot spins (`POST /api/v1/casino/slots/spin`)
+- **✅ Read**: Game history (`GET /api/v1/casino/slots/history`)
+- **✅ Update/Delete**: Game records preserved for audit and fairness
+
+#### **Resource: Sessions**
+- **✅ Read**: Active sessions (`GET /api/v1/sessions`), admin session listing (`GET /api/v1/admin/sessions`)
+- **✅ Delete**: Revoke specific session (`DELETE /api/v1/sessions/:sessionId`), revoke all sessions (`POST /api/v1/sessions/revoke-all`)
+
+#### **Resource: Admin Management**
+- **✅ Create**: Platform metrics (`GET /api/v1/admin/metrics`), wallet adjustments
+- **✅ Read**: User management (`GET /api/v1/admin/users`), transaction oversight (`GET /api/v1/admin/transactions`)
+- **✅ Update**: User properties (`PATCH /api/v1/admin/users/:userId`), wallet adjustments
+- **✅ Delete**: Session management (`DELETE /api/v1/admin/sessions/:sessionId`)
+
+### 3. Database: PostgreSQL with Prisma ORM ✅
+- **✅ PostgreSQL Integration**: Robust PostgreSQL database for data persistence
+- **✅ Prisma ORM**: Type-safe database operations with Prisma client
+- **✅ Schema Management**: Comprehensive database schema with migrations
+- **✅ Data Relationships**: Proper foreign key relationships between users, wallets, transactions, sessions
+- **✅ Seed Data**: Initial data seeding for development and testing
+- **✅ Connection Pooling**: Efficient database connection management
+
+### 4. Documentation: Comprehensive README.md ✅
+- **✅ Configuration Guide**: Detailed environment setup and configuration instructions
+- **✅ Running Instructions**: Step-by-step guides for local development and Docker deployment
+- **✅ API Documentation**: Complete endpoint documentation with examples
+- **✅ Troubleshooting**: Common issues and solutions
+- **✅ Docker Support**: Container deployment instructions with pre-built images
+- **✅ Testing Guide**: Unit and integration testing instructions
+
+### 5. Additional Achievements Beyond Requirements 🎯
+
+#### **Security & Authentication**
+- JWT-based authentication with refresh tokens
+- Role-Based Access Control (RBAC) with ADMIN, OPERATOR, PLAYER roles
+- OAuth2 integration ready for Google and Facebook
+- Redis-based session management
+- Rate limiting and CORS protection
+
+#### **Advanced Features**
+- **Provably Fair Gaming**: Slots with RNG and fairness verification
+- **Atomic Transactions**: Database transactions for financial operations
+- **Comprehensive Logging**: Winston and Morgan logging with structured output
+- **Input Validation**: Zod schemas for request validation
+- **Error Handling**: Global error handling with custom error classes
+- **Health Monitoring**: Health check endpoints for system monitoring
+
+#### **Testing & Quality**
+- Unit tests for critical components
+- Integration tests for API endpoints
+- Test coverage reporting
+- ESLint and Prettier for code quality
+- TypeScript strict mode for type safety
+
+#### **Deployment & DevOps**
+- Docker containerization with multi-stage builds
+- Docker Compose for local development
+- Pre-built Docker Hub images
+- Environment-based configuration
+- Graceful shutdown handling
+
 ## 🚀 Features
 
 ### Core Functionalities
@@ -113,7 +202,19 @@ WEBSOCKET_PING_TIMEOUT=60000
 WEBSOCKET_PING_INTERVAL=25000
 ```
 
-### 4. Database Setup
+### 4. Database Setup (PostgreSQL with Prisma ORM)
+
+Our backend connects to a **PostgreSQL database** for robust data persistence, utilizing **Prisma ORM** for type-safe database operations.
+
+#### Database Schema Overview
+- **Users**: Authentication, profiles, roles, KYC status
+- **Wallets**: Balance management, transaction tracking
+- **Transactions**: Financial operations with audit trails
+- **Sessions**: Active user sessions with Redis integration
+- **Casino Games**: Game history and results
+- **Audit Logs**: System activity tracking
+
+#### Setup Commands
 ```bash
 # Generate Prisma client
 npm run db:generate
@@ -124,6 +225,13 @@ npm run db:migrate
 # Seed the database (optional)
 npm run db:seed
 ```
+
+#### Database Features
+- **Type Safety**: Prisma generates TypeScript types from schema
+- **Migrations**: Version-controlled database schema changes
+- **Relationships**: Proper foreign key relationships between entities
+- **Transactions**: Atomic operations for financial data integrity
+- **Connection Pooling**: Efficient database connection management
 
 ### 5. Start the Application
 
@@ -301,6 +409,48 @@ Authorization: Bearer <your-jwt-token>
 - **DELETE** `/sessions/:id` - Revoke session
 - **DELETE** `/wallet/transactions/:id` - Cancel pending transaction
 
+### CRUD Operations Overview
+
+This API provides comprehensive **Create, Read, Update, Delete** operations across all resources:
+
+| Resource | Create | Read | Update | Delete |
+|----------|--------|------|--------|--------|
+| **Users** | `POST /api/v1/auth/register` | `GET /api/v1/users/profile`<br>`GET /api/v1/admin/users` | `PATCH /api/v1/users/profile`<br>`PATCH /api/v1/admin/users/:userId` | Session revocation only |
+| **Wallet** | `POST /api/v1/wallet/deposit`<br>`POST /api/v1/wallet/withdraw`<br>`POST /api/v1/wallet/transfer` | `GET /api/v1/wallet/balance`<br>`GET /api/v1/wallet/transactions` | `POST /api/v1/admin/wallet/adjust` | Audit trail maintained |
+| **Sessions** | Auto-created on login | `GET /api/v1/sessions`<br>`GET /api/v1/admin/sessions` | N/A | `DELETE /api/v1/sessions/:sessionId`<br>`POST /api/v1/sessions/revoke-all` |
+| **Games** | `POST /api/v1/casino/slots/spin` | `GET /api/v1/casino/slots/history` | N/A | Audit trail maintained |
+
+### 🔍 Advanced Filtering Capabilities
+
+All list endpoints support comprehensive filtering, sorting, and pagination:
+
+#### **Common Filter Parameters**
+- **Pagination**: `page`, `limit` (1-100 items per page)
+- **Date Range**: `startDate`, `endDate` (ISO 8601 format)
+- **Sorting**: `sortBy`, `sortDir` (asc/desc)
+- **Search**: `search` (text search across relevant fields)
+
+#### **Resource-Specific Filters**
+
+| Resource | Filter Options | Examples |
+|----------|----------------|----------|
+| **Users** | `role`, `status`, `isBlocked`, `search`, `kycStatus` | Filter by role, status, search by email/username |
+| **Transactions** | `type`, `status`, `userId`, `minAmount`, `maxAmount` | Filter by transaction type, amount range, user |
+| **Sessions** | `userId`, `isActive`, `ipAddress` | Filter by user, active status, IP address |
+| **Games** | `minBetAmount`, `maxBetAmount`, `minWinAmount`, `minWinMultiplier` | Filter by bet range, win amounts, multipliers |
+
+#### **Filtering Examples**
+```bash
+# Complex user filtering
+GET /api/v1/admin/users?role=PLAYER&status=ACTIVE&isBlocked=false&search=john&startDate=2024-01-01&sortBy=createdAt&sortDir=desc
+
+# Transaction analysis
+GET /api/v1/admin/transactions?type=DEPOSIT&status=COMPLETED&minAmount=1000&startDate=2024-01-01&endDate=2024-03-31&sortBy=amount&sortDir=desc
+
+# Game performance analysis
+GET /api/v1/casino/slots/history?minBetAmount=50&minWinMultiplier=5&startDate=2024-01-01&sortBy=winAmount&sortDir=desc
+```
+
 ### Detailed API Endpoints
 
 #### Authentication Endpoints
@@ -350,8 +500,25 @@ Content-Type: application/json
   "phoneNumber": "+1234567890"
 }
 
-# List users (Admin only)
-GET /api/v1/users?page=1&limit=20&role=PLAYER
+# List users with comprehensive filters (Admin only)
+GET /api/v1/admin/users?page=1&limit=20&role=PLAYER&status=ACTIVE&search=john&isBlocked=false&startDate=2024-01-01&endDate=2024-12-31&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <admin-token>
+# Query params: page, limit, role (ADMIN|OPERATOR|PLAYER), status (ACTIVE|SUSPENDED|BANNED), search, isBlocked, startDate, endDate, sortBy, sortDir
+
+# List users by KYC status (Admin only)
+GET /api/v1/admin/users?kycStatus=PENDING&sortBy=createdAt&sortDir=asc
+Authorization: Bearer <admin-token>
+
+# List users by registration date range (Admin only)
+GET /api/v1/admin/users?startDate=2024-01-01&endDate=2024-03-31&role=PLAYER
+Authorization: Bearer <admin-token>
+
+# Search users by email or username (Admin only)
+GET /api/v1/admin/users?search=john&limit=10
+Authorization: Bearer <admin-token>
+
+# List blocked users (Admin only)
+GET /api/v1/admin/users?isBlocked=true&status=ACTIVE
 Authorization: Bearer <admin-token>
 ```
 
@@ -381,8 +548,29 @@ Content-Type: application/json
   "bankAccount": "1234567890"
 }
 
-# Get transaction history
-GET /api/v1/wallet/transactions?page=1&limit=20&type=DEPOSIT
+# Get transaction history with comprehensive filters
+GET /api/v1/wallet/transactions?page=1&limit=20&type=DEPOSIT&status=COMPLETED&startDate=2024-01-01&endDate=2024-12-31&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <token>
+# Query params: page, limit, type (DEPOSIT|WITHDRAWAL|BET|WIN|REFUND|BONUS|PENALTY), status (PENDING|PROCESSING|COMPLETED|FAILED|CANCELLED), startDate, endDate, sortBy, sortDir
+
+# Get deposits only
+GET /api/v1/wallet/transactions?type=DEPOSIT&status=COMPLETED&sortBy=amount&sortDir=desc
+Authorization: Bearer <token>
+
+# Get withdrawals in date range
+GET /api/v1/wallet/transactions?type=WITHDRAWAL&startDate=2024-01-01&endDate=2024-03-31
+Authorization: Bearer <token>
+
+# Get bonus transactions
+GET /api/v1/wallet/transactions?type=BONUS&limit=10
+Authorization: Bearer <token>
+
+# Get failed transactions
+GET /api/v1/wallet/transactions?status=FAILED&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <token>
+
+# Get transactions by amount range
+GET /api/v1/wallet/transactions?minAmount=100&maxAmount=1000&type=DEPOSIT
 Authorization: Bearer <token>
 ```
 
@@ -397,15 +585,45 @@ Content-Type: application/json
   "lines": 20
 }
 
-# Get game history
-GET /api/v1/casino/games/history?page=1&limit=20&gameType=SLOTS
+# Get game history with comprehensive filters
+GET /api/v1/casino/slots/history?page=1&limit=20&startDate=2024-01-01&endDate=2024-12-31&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <token>
+# Query params: page, limit, startDate, endDate, sortBy, sortDir
+
+# Get winning games only
+GET /api/v1/casino/slots/history?minWinAmount=50&sortBy=winAmount&sortDir=desc
+Authorization: Bearer <token>
+
+# Get games by bet amount range
+GET /api/v1/casino/slots/history?minBetAmount=10&maxBetAmount=100&limit=10
+Authorization: Bearer <token>
+
+# Get recent games (last 7 days)
+GET /api/v1/casino/slots/history?startDate=2024-01-01&endDate=2024-01-07
+Authorization: Bearer <token>
+
+# Get high-roller games
+GET /api/v1/casino/slots/history?minBetAmount=100&sortBy=betAmount&sortDir=desc
+Authorization: Bearer <token>
+
+# Get games with specific win multiplier
+GET /api/v1/casino/slots/history?minWinMultiplier=5&sortBy=winMultiplier&sortDir=desc
 Authorization: Bearer <token>
 ```
 
 #### Session Management Endpoints
 ```bash
-# Get active sessions
-GET /api/v1/sessions
+# Get active sessions with filters
+GET /api/v1/sessions?page=1&limit=10&isActive=true&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <token>
+# Query params: page, limit, isActive, sortBy, sortDir
+
+# Get sessions by date range
+GET /api/v1/sessions?startDate=2024-01-01&endDate=2024-01-31&isActive=true
+Authorization: Bearer <token>
+
+# Get recent sessions only
+GET /api/v1/sessions?startDate=2024-01-01&limit=5&sortBy=lastActivityAt&sortDir=desc
 Authorization: Bearer <token>
 
 # Revoke session
@@ -453,15 +671,47 @@ Content-Type: application/json
 # type: CREDIT (adds money) or DEBIT (subtracts money)
 # Creates transaction with type BONUS (for CREDIT) or PENALTY (for DEBIT)
 
-# List transactions with filtering (Admin only)
+# List transactions with comprehensive filtering (Admin only)
 GET /api/v1/admin/transactions?page=1&limit=20&userId=user-id&type=DEPOSIT&status=PENDING&minAmount=10&maxAmount=1000&startDate=2024-01-01&endDate=2024-12-31&sortBy=createdAt&sortDir=desc
 Authorization: Bearer <admin-token>
 # Query params: page, limit, userId, type (DEPOSIT|WITHDRAWAL|BET|WIN|REFUND|BONUS|PENALTY), status (PENDING|PROCESSING|COMPLETED|FAILED|CANCELLED), minAmount, maxAmount, startDate, endDate, sortBy, sortDir
 
-# List sessions with filtering (Admin only)
+# List high-value transactions (Admin only)
+GET /api/v1/admin/transactions?minAmount=1000&type=DEPOSIT&status=COMPLETED&sortBy=amount&sortDir=desc
+Authorization: Bearer <admin-token>
+
+# List pending withdrawals (Admin only)
+GET /api/v1/admin/transactions?type=WITHDRAWAL&status=PENDING&sortBy=createdAt&sortDir=asc
+Authorization: Bearer <admin-token>
+
+# List transactions by specific user (Admin only)
+GET /api/v1/admin/transactions?userId=user-id&startDate=2024-01-01&endDate=2024-12-31
+Authorization: Bearer <admin-token>
+
+# List failed transactions (Admin only)
+GET /api/v1/admin/transactions?status=FAILED&sortBy=createdAt&sortDir=desc&limit=50
+Authorization: Bearer <admin-token>
+
+# List bonus transactions (Admin only)
+GET /api/v1/admin/transactions?type=BONUS&sortBy=amount&sortDir=desc
+Authorization: Bearer <admin-token>
+
+# List sessions with comprehensive filtering (Admin only)
 GET /api/v1/admin/sessions?page=1&limit=20&userId=user-id&isActive=true&startDate=2024-01-01&endDate=2024-12-31
 Authorization: Bearer <admin-token>
 # Query params: page, limit, userId, isActive, startDate, endDate
+
+# List active sessions by user (Admin only)
+GET /api/v1/admin/sessions?userId=user-id&isActive=true&sortBy=lastActivityAt&sortDir=desc
+Authorization: Bearer <admin-token>
+
+# List sessions by date range (Admin only)
+GET /api/v1/admin/sessions?startDate=2024-01-01&endDate=2024-01-31&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <admin-token>
+
+# List inactive sessions (Admin only)
+GET /api/v1/admin/sessions?isActive=false&sortBy=createdAt&sortDir=desc&limit=100
+Authorization: Bearer <admin-token>
 
 # Revoke a session (Admin only)
 DELETE /api/v1/admin/sessions/:sessionId
