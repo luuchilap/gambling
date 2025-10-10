@@ -1,9 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../../config/database';
 import { CustomError } from '../../../common/middleware/errorHandler';
 import logger from '../../../config/logger';
 import { SlotsSpinInput, GameSessionResponse, SlotsResult } from '../types';
 
-const prisma = new PrismaClient();
 
 // Slots configuration
 const SLOTS_CONFIG = {

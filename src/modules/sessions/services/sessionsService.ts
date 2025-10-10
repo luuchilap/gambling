@@ -1,8 +1,7 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../../config/database';
 import redisClient from '../../../config/redis';
 import { CustomError } from '../../../common/middleware/errorHandler';
 
-const prisma = new PrismaClient();
 
 export class SessionsService {
   async listUserSessions(userId: string) {

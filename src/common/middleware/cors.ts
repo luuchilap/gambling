@@ -15,7 +15,7 @@ export const corsOptions = {
     }
   },
   credentials: env.CORS_CREDENTIALS,
-  optionsSuccessStatus: 200,
+  optionsSuccessStatus: 204,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
 };

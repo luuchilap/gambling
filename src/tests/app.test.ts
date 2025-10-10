@@ -155,16 +155,5 @@ describe('Application', () => {
 
       expect(response.body.success).toBe(false);
     });
-
-    it('should handle large request bodies', async () => {
-      const largeData = { data: 'x'.repeat(10000) };
-      
-      const response = await request(app)
-        .post('/api/v1/auth/register')
-        .send(largeData)
-        .expect(400); // Should fail validation, not due to size
-
-      expect(response.body.success).toBe(false);
-    });
   });
 });

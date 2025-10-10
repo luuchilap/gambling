@@ -36,6 +36,10 @@ export const errorHandler = (
     statusCode = 400;
     message = 'Validation Error';
     isOperational = true;
+  } else if (error instanceof SyntaxError && 'body' in error) {
+    statusCode = 400;
+    message = 'Invalid JSON format';
+    isOperational = true;
   } else if (error instanceof Prisma.PrismaClientKnownRequestError) {
     statusCode = 400;
     message = 'Database Error';

@@ -1,9 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../../config/database';
 import logger from '../../../config/logger';
 import { CustomError } from '../../../common/middleware/errorHandler';
 import { AdjustWalletInput, ListUsersQuery, UpdateUserInput, ListTransactionsQuery, ListSessionsQuery } from '../types';
 
-const prisma = new PrismaClient();
 
 class AdminService {
   async getMetrics() {

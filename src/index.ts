@@ -48,6 +48,20 @@ app.use(generalRateLimiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// JSON parsing error handler
+app.use((error: any, _req: any, res: any, next: any) => {
+  if (error instanceof SyntaxError && 'body' in error) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        message: 'Invalid JSON format',
+        statusCode: 400,
+      },
+    });
+  }
+  next(error);
+});
+
 /**
  * @swagger
  * /health:
