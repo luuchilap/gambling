@@ -411,6 +411,62 @@ Authorization: Bearer <token>
 # Revoke session
 DELETE /api/v1/sessions/:sessionId
 Authorization: Bearer <token>
+
+# Revoke all sessions
+POST /api/v1/sessions/revoke-all
+Authorization: Bearer <token>
+```
+
+#### Admin Management Endpoints
+```bash
+# Get platform metrics summary (Admin only)
+GET /api/v1/admin/metrics
+Authorization: Bearer <admin-token>
+# Returns: { users, wallets, transactions, activeSessions }
+
+# List users with filtering (Admin only)
+GET /api/v1/admin/users?page=1&limit=20&role=PLAYER&status=ACTIVE&search=john&isBlocked=false&startDate=2024-01-01&endDate=2024-12-31&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <admin-token>
+# Query params: page, limit, role (ADMIN|OPERATOR|PLAYER), status (ACTIVE|SUSPENDED|BANNED), search, isBlocked, startDate, endDate, sortBy, sortDir
+
+# Update user admin properties (Admin only)
+PATCH /api/v1/admin/users/:userId
+Authorization: Bearer <admin-token>
+Content-Type: application/json
+{
+  "role": "OPERATOR",
+  "status": "SUSPENDED",
+  "isBlocked": true
+}
+
+# Adjust wallet balance (Admin only)
+POST /api/v1/admin/wallet/adjust
+Authorization: Bearer <admin-token>
+Content-Type: application/json
+{
+  "userId": "user-id",
+  "type": "CREDIT",
+  "amount": 100.00,
+  "reason": "Welcome bonus",
+  "currency": "USD"
+}
+# type: CREDIT (adds money) or DEBIT (subtracts money)
+# Creates transaction with type BONUS (for CREDIT) or PENALTY (for DEBIT)
+
+# List transactions with filtering (Admin only)
+GET /api/v1/admin/transactions?page=1&limit=20&userId=user-id&type=DEPOSIT&status=PENDING&minAmount=10&maxAmount=1000&startDate=2024-01-01&endDate=2024-12-31&sortBy=createdAt&sortDir=desc
+Authorization: Bearer <admin-token>
+# Query params: page, limit, userId, type (DEPOSIT|WITHDRAWAL|BET|WIN|REFUND|BONUS|PENALTY), status (PENDING|PROCESSING|COMPLETED|FAILED|CANCELLED), minAmount, maxAmount, startDate, endDate, sortBy, sortDir
+
+# List sessions with filtering (Admin only)
+GET /api/v1/admin/sessions?page=1&limit=20&userId=user-id&isActive=true&startDate=2024-01-01&endDate=2024-12-31
+Authorization: Bearer <admin-token>
+# Query params: page, limit, userId, isActive, startDate, endDate
+
+# Revoke a session (Admin only)
+DELETE /api/v1/admin/sessions/:sessionId
+Authorization: Bearer <admin-token>
+# Sets session isActive to false
 ```
 
 ### Response Format
