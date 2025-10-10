@@ -1,123 +1,445 @@
 # Gambling Backend Server
 
-A comprehensive gambling backend server built with ExpressJS, TypeScript, and PostgreSQL, supporting casino games, sports betting, and poker rooms.
+A comprehensive gambling backend server built with ExpressJS and TypeScript, featuring casino games, sports betting, poker room, and user management with JWT authentication and OAuth2 integration.
 
-## Features
+## 🚀 Features
 
-- **Casino Games**: Slots, Blackjack, Roulette with provably fair algorithms
-- **Sports Betting**: Event management, odds calculation, bet placement and settlement
-- **Poker Rooms**: Cash games and tournaments with Texas Hold'em
-- **Authentication**: JWT + OAuth2 (Google, Facebook) with RBAC
-- **Real-time**: WebSocket support for live updates
-- **Wallet System**: Multi-currency support with atomic transactions
-- **Admin Panel**: User management, reporting, and system monitoring
-- **Testing**: Comprehensive test suite with Jest and Supertest
+### Core Functionalities
+- **CRUD Operations**: Complete Create, Read, Update, Delete interfaces for all resources
+- **Authentication**: JWT-based authentication with Role-Based Access Control (RBAC)
+- **OAuth2 Integration**: Google and Facebook social login
+- **Session Management**: Redis-based session handling with refresh tokens
+- **Database Integration**: PostgreSQL with Prisma ORM for data persistence
+
+### Gambling Modules
+- **Casino Games**: Slots with RNG and provably fair algorithms
+- **User Management**: Profile management with KYC workflow
+- **Wallet System**: Transaction management with atomic operations
+- **Session Management**: Redis-based session handling
+
+### Technical Features
+- **Real-time Updates**: Socket.io integration for live game updates
+- **Security**: Helmet, CORS, rate limiting, input validation
+- **Logging**: Winston and Morgan logging with structured output
+- **Testing**: Comprehensive unit and integration tests
 - **Documentation**: OpenAPI/Swagger documentation
-- **DevOps**: Docker containerization and CI/CD pipeline
+- **Docker Support**: Multi-stage Docker build for production deployment
 
-## Technology Stack
+## 📋 Prerequisites
 
-- **Runtime**: Node.js 18+ with TypeScript
-- **Framework**: ExpressJS
-- **Database**: PostgreSQL with Prisma ORM
-- **Cache**: Redis for sessions and game state
-- **Authentication**: JWT + OAuth2 (Passport.js)
-- **Real-time**: Socket.io
-- **Testing**: Jest + Supertest
-- **Validation**: Zod schemas
-- **Documentation**: OpenAPI/Swagger
-- **Logging**: Winston
-- **Containerization**: Docker
+- Node.js >= 18.0.0
+- npm >= 8.0.0
+- PostgreSQL >= 13
+- Redis >= 6
+- Docker (optional, for containerized deployment)
 
-## Project Structure
+## 🛠️ Installation & Setup
 
-```
-src/
-├── config/           # Configuration files
-├── modules/          # Feature modules
-│   ├── auth/        # Authentication & authorization
-│   ├── users/       # User management
-│   ├── wallet/      # Wallet & transactions
-│   ├── casino/      # Casino games
-│   ├── sports/      # Sports betting
-│   └── poker/       # Poker rooms
-├── common/          # Shared utilities
-│   ├── middleware/  # Express middleware
-│   ├── decorators/  # TypeScript decorators
-│   ├── guards/      # Auth guards
-│   ├── validators/  # Zod schemas
-│   └── utils/       # Helper functions
-├── database/        # Prisma schema & migrations
-├── websocket/       # Socket.io handlers
-└── tests/           # Test suites
+> **⚠️ Important Note**: Due to potential inconsistencies in local development environments (Windows networking, firewall, port conflicts), we recommend using Docker for a consistent experience. You can either build your own Docker image locally or pull our pre-built image from Docker Hub.
+
+### Option A: Docker Deployment (Recommended)
+Skip to the [Docker Deployment](#-docker-deployment) section below for the easiest setup.
+
+### Option B: Local Development Setup
+
+### 1. Clone the Repository
+```bash
+git clone <repository-url>
+cd gambling-backend-server
 ```
 
-## Getting Started
+### 2. Install Dependencies
+```bash
+npm install
+```
 
-### Prerequisites
+### 3. Environment Configuration
+Copy the example environment file and configure your settings:
+```bash
+cp env.example .env
+```
 
-- Node.js 18+
-- PostgreSQL 15+
-- Redis 7+
-- Docker (optional)
+Edit `.env` with your configuration:
+```env
+# Database Configuration
+DATABASE_URL="postgresql://username:password@localhost:5432/gambling_db"
+REDIS_URL="redis://localhost:6379"
 
-### Installation
+# Server Configuration
+NODE_ENV="development"
+PORT=3000
+HOST="localhost"
 
-1. **Clone the repository**
+# JWT Configuration
+JWT_SECRET="your-super-secret-jwt-key-here-your-super-secret-jwt-key-here"
+JWT_REFRESH_SECRET="your-super-secret-refresh-key-here-your-super-secret-refresh-key-here"
+JWT_EXPIRES_IN="15m"
+JWT_REFRESH_EXPIRES_IN="7d"
+
+# OAuth2 Configuration
+GOOGLE_CLIENT_ID="your-google-client-id"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+FACEBOOK_APP_ID="your-facebook-app-id"
+FACEBOOK_APP_SECRET="your-facebook-app-secret"
+
+# Session Configuration
+SESSION_SECRET="your-super-secret-session-key-here-your-super-secret-session-key-here"
+SESSION_COOKIE_MAX_AGE=86400000
+
+# Rate Limiting
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX_REQUESTS=100
+
+# CORS Configuration
+CORS_ORIGIN="http://localhost:3000"
+CORS_CREDENTIALS=true
+
+# Logging
+LOG_LEVEL="info"
+LOG_FILE="logs/app.log"
+
+# Game Configuration
+SLOTS_RTP=0.95
+BLACKJACK_RTP=0.99
+ROULETTE_RTP=0.97
+
+# Security
+BCRYPT_ROUNDS=12
+HELMET_CSP_ENABLED=true
+
+# WebSocket Configuration
+WEBSOCKET_CORS_ORIGIN="http://localhost:3000"
+WEBSOCKET_PING_TIMEOUT=60000
+WEBSOCKET_PING_INTERVAL=25000
+```
+
+### 4. Database Setup
+```bash
+# Generate Prisma client
+npm run db:generate
+
+# Run database migrations
+npm run db:migrate
+
+# Seed the database (optional)
+npm run db:seed
+```
+
+### 5. Start the Application
+
+#### Development Mode
+```bash
+npm run dev
+```
+
+#### Production Mode
+```bash
+npm run build
+npm start
+```
+
+The server will be available at `http://localhost:3000`
+
+### Troubleshooting Local Development
+If you encounter issues accessing `localhost:3000` locally:
+
+1. **Check if the server is running**: Look for "Server running on http://0.0.0.0:3000" in the console
+2. **Try different URLs**: `http://127.0.0.1:3000/health` or `http://localhost:3000/health`
+3. **Check Windows Firewall**: Temporarily disable Windows Firewall to test
+4. **Port conflicts**: Ensure no other service is using port 3000
+5. **Browser issues**: Try a different browser or incognito mode
+
+**If local development continues to have issues, we strongly recommend using Docker instead.**
+
+## 🐳 Docker Deployment
+
+### Option 1: Pull Pre-built Image from Docker Hub (Recommended)
+
+#### Pull the Image
+```bash
+docker pull luuchilap/gambling-backend:3
+```
+
+#### Run with Docker
+```bash
+# Using environment file
+docker run -p 3000:3000 --env-file ./.env luuchilap/gambling-backend:3
+
+# With environment overrides
+docker run -p 3000:3000 \
+  -e HOST=0.0.0.0 \
+  -e DATABASE_URL="postgresql://username:password@host.docker.internal:5432/gambling_db" \
+  -e REDIS_URL="redis://host.docker.internal:6379" \
+  luuchilap/gambling-backend:3
+
+# Run in background (detached mode)
+docker run -d -p 3000:3000 --env-file ./.env --name gambling-backend luuchilap/gambling-backend:3
+```
+
+#### Quick Start with Docker Hub Image
+1. **Pull the image**:
    ```bash
-   git clone <repository-url>
-   cd gambling-backend-server
+   docker pull luuchilap/gambling-backend:3
    ```
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Environment setup**
+2. **Configure your environment**:
    ```bash
    cp env.example .env
-   # Edit .env with your configuration
+   # Edit .env with your database and Redis settings
    ```
 
-4. **Database setup**
+3. **Run the container**:
    ```bash
-   # Start PostgreSQL and Redis
-   docker-compose up -d postgres redis
-   
-   # Run database migrations
-   npm run db:migrate
-   
-   # Seed the database
-   npm run db:seed
+   docker run -p 3000:3000 --env-file ./.env luuchilap/gambling-backend:3
    ```
 
-5. **Start development server**
-   ```bash
-   npm run dev
-   ```
+4. **Access the application**:
+   - API: `http://localhost:3000/api/v1`
+   - Health check: `http://localhost:3000/health`
 
-### Docker Setup
+### Option 2: Build Docker Image Locally
 
+#### Build Docker Image
 ```bash
-# Start all services
-docker-compose up -d
-
-# View logs
-docker-compose logs -f app
-
-# Stop services
-docker-compose down
+docker build -t gambling-backend:latest .
 ```
 
-## API Documentation
+#### Run with Docker
+```bash
+# Using environment file
+docker run -p 3000:3000 --env-file ./.env gambling-backend:latest
 
-Once the server is running, visit:
-- **Swagger UI**: http://localhost:3000/api-docs
-- **Health Check**: http://localhost:3000/health
+# With environment overrides
+docker run -p 3000:3000 \
+  -e HOST=0.0.0.0 \
+  -e DATABASE_URL="postgresql://username:password@host.docker.internal:5432/gambling_db" \
+  -e REDIS_URL="redis://host.docker.internal:6379" \
+  gambling-backend:latest
+```
 
-## Testing
+### Docker Compose (Recommended)
+Create `docker-compose.yml`:
+```yaml
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: gambling_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  app:
+    image: luuchilap/gambling-backend:3  # Using Docker Hub image
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/gambling_db
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:
+```
+
+Run with Docker Compose:
+```bash
+docker-compose up -d
+```
+
+## 📚 API Documentation
+
+### Base URL
+```
+http://localhost:3000/api/v1
+```
+
+### Authentication
+All protected endpoints require a JWT token in the Authorization header:
+```
+Authorization: Bearer <your-jwt-token>
+```
+
+### CRUD Operations Overview
+
+#### 1. Create Resources
+- **POST** `/auth/register` - Create new user account
+- **POST** `/auth/login` - Authenticate user
+- **POST** `/wallet/deposit` - Create deposit transaction
+- **POST** `/casino/slots/spin` - Create new game session
+
+#### 2. List Resources with Filters
+- **GET** `/users` - List users (with pagination, role filters)
+- **GET** `/wallet/transactions` - List transactions (with type, date filters)
+- **GET** `/casino/games/history` - List game history (with game type, date filters)
+
+#### 3. Get Resource Details
+- **GET** `/users/:id` - Get user profile details
+- **GET** `/wallet/balance` - Get wallet balance
+- **GET** `/casino/games/:gameId` - Get specific game details
+
+#### 4. Update Resources
+- **PUT** `/users/:id` - Update user profile
+- **PUT** `/wallet/withdraw` - Update wallet (withdraw funds)
+- **PUT** `/sessions/:id` - Update session status
+
+#### 5. Delete Resources
+- **DELETE** `/users/:id` - Delete user account
+- **DELETE** `/sessions/:id` - Revoke session
+- **DELETE** `/wallet/transactions/:id` - Cancel pending transaction
+
+### Detailed API Endpoints
+
+#### Authentication Endpoints
+```bash
+# Register new user
+POST /api/v1/auth/register
+Content-Type: application/json
+{
+  "email": "user@example.com",
+  "username": "username",
+  "password": "password123",
+  "firstName": "John",
+  "lastName": "Doe",
+  "dateOfBirth": "1990-01-01",
+  "country": "US"
+}
+
+# Login
+POST /api/v1/auth/login
+Content-Type: application/json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+
+# Refresh token
+POST /api/v1/auth/refresh
+Content-Type: application/json
+{
+  "refreshToken": "your-refresh-token"
+}
+```
+
+#### User Management Endpoints
+```bash
+# Get user profile
+GET /api/v1/users/profile
+Authorization: Bearer <token>
+
+# Update user profile
+PUT /api/v1/users/profile
+Authorization: Bearer <token>
+Content-Type: application/json
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "phoneNumber": "+1234567890"
+}
+
+# List users (Admin only)
+GET /api/v1/users?page=1&limit=20&role=PLAYER
+Authorization: Bearer <admin-token>
+```
+
+#### Wallet Endpoints
+```bash
+# Get wallet balance
+GET /api/v1/wallet/balance
+Authorization: Bearer <token>
+
+# Deposit funds
+POST /api/v1/wallet/deposit
+Authorization: Bearer <token>
+Content-Type: application/json
+{
+  "amount": 100.00,
+  "currency": "USD",
+  "paymentMethod": "CREDIT_CARD"
+}
+
+# Withdraw funds
+POST /api/v1/wallet/withdraw
+Authorization: Bearer <token>
+Content-Type: application/json
+{
+  "amount": 50.00,
+  "currency": "USD",
+  "bankAccount": "1234567890"
+}
+
+# Get transaction history
+GET /api/v1/wallet/transactions?page=1&limit=20&type=DEPOSIT
+Authorization: Bearer <token>
+```
+
+#### Casino Game Endpoints
+```bash
+# Play slots
+POST /api/v1/casino/slots/spin
+Authorization: Bearer <token>
+Content-Type: application/json
+{
+  "betAmount": 10.00,
+  "lines": 20
+}
+
+# Get game history
+GET /api/v1/casino/games/history?page=1&limit=20&gameType=SLOTS
+Authorization: Bearer <token>
+```
+
+#### Session Management Endpoints
+```bash
+# Get active sessions
+GET /api/v1/sessions
+Authorization: Bearer <token>
+
+# Revoke session
+DELETE /api/v1/sessions/:sessionId
+Authorization: Bearer <token>
+```
+
+### Response Format
+All API responses follow this format:
+```json
+{
+  "success": true,
+  "data": {
+    // Response data
+  },
+  "message": "Operation successful"
+}
+```
+
+Error responses:
+```json
+{
+  "success": false,
+  "error": {
+    "message": "Error description",
+    "statusCode": 400,
+    "details": {}
+  }
+}
+```
+
+## 🧪 Testing
+
+### Run Tests
 ```bash
 # Run all tests
 npm test
@@ -127,31 +449,16 @@ npm run test:watch
 
 # Run tests with coverage
 npm run test:coverage
-
-# Run specific test file
-npm test -- app.test.ts
 ```
 
-## Database Management
+### Test Categories
+- **Unit Tests**: Individual function and service testing
+- **Integration Tests**: API endpoint testing
+- **End-to-End Tests**: Complete user journey testing
 
-```bash
-# Generate Prisma client
-npm run db:generate
-
-# Create and apply migration
-npm run db:migrate
-
-# Reset database
-npm run db:push
-
-# Open Prisma Studio
-npm run db:studio
-```
-
-## Development
+## 🔧 Development
 
 ### Code Quality
-
 ```bash
 # Lint code
 npm run lint
@@ -163,92 +470,134 @@ npm run lint:fix
 npm run format
 ```
 
+### Database Management
+```bash
+# Generate Prisma client
+npm run db:generate
+
+# Push schema changes
+npm run db:push
+
+# Create migration
+npm run db:migrate
+
+# Open Prisma Studio
+npm run db:studio
+```
+
+### Project Structure
+```
+src/
+├── config/           # Configuration files
+├── common/           # Shared utilities and middleware
+├── modules/          # Feature modules
+│   ├── auth/         # Authentication module
+│   ├── users/        # User management
+│   ├── wallet/       # Wallet and transactions
+│   ├── casino/       # Casino games
+│   └── sessions/     # Session management
+├── tests/            # Test files
+└── index.ts          # Application entry point
+```
+
+## 🚀 Deployment
+
 ### Environment Variables
+Ensure all required environment variables are set in production:
+- Database connection strings
+- JWT secrets (minimum 32 characters)
+- OAuth2 credentials
+- Redis connection
+- Security settings
 
-Key environment variables:
+### Production Checklist
+- [ ] Set `NODE_ENV=production`
+- [ ] Configure secure JWT secrets
+- [ ] Set up SSL/TLS certificates
+- [ ] Configure firewall rules
+- [ ] Set up monitoring and logging
+- [ ] Configure backup strategy
+- [ ] Set up health checks
 
-- `DATABASE_URL`: PostgreSQL connection string
-- `REDIS_URL`: Redis connection string
-- `JWT_SECRET`: JWT signing secret
-- `JWT_REFRESH_SECRET`: JWT refresh token secret
-- `GOOGLE_CLIENT_ID`: Google OAuth client ID
-- `GOOGLE_CLIENT_SECRET`: Google OAuth client secret
-- `FACEBOOK_APP_ID`: Facebook OAuth app ID
-- `FACEBOOK_APP_SECRET`: Facebook OAuth app secret
+### Health Check
+The application provides a health check endpoint:
+```bash
+GET /health
+```
 
-## API Endpoints
+Response:
+```json
+{
+  "success": true,
+  "message": "Server is healthy",
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "uptime": 3600,
+  "environment": "production"
+}
+```
 
-### Authentication
-- `POST /api/v1/auth/register` - User registration
-- `POST /api/v1/auth/login` - User login
-- `POST /api/v1/auth/refresh` - Refresh token
-- `POST /api/v1/auth/logout` - User logout
-- `GET /api/v1/auth/google` - Google OAuth
-- `GET /api/v1/auth/facebook` - Facebook OAuth
+## 📊 Monitoring & Logging
 
-### Users
-- `GET /api/v1/users/profile` - Get user profile
-- `PUT /api/v1/users/profile` - Update user profile
-- `POST /api/v1/users/kyc` - Submit KYC documents
+### Log Levels
+- `error`: Error conditions
+- `warn`: Warning conditions
+- `info`: Informational messages
+- `debug`: Debug-level messages
 
-### Wallet
-- `GET /api/v1/wallet/balance` - Get wallet balance
-- `POST /api/v1/wallet/deposit` - Deposit funds
-- `POST /api/v1/wallet/withdraw` - Withdraw funds
-- `GET /api/v1/wallet/transactions` - Get transaction history
+### Log Files
+- Application logs: `logs/app.log`
+- Error logs: `logs/error.log`
+- Access logs: Console output
 
-### Casino
-- `POST /api/v1/casino/slots/spin` - Spin slots
-- `POST /api/v1/casino/blackjack/start` - Start blackjack game
-- `POST /api/v1/casino/roulette/spin` - Spin roulette
+## 🔒 Security Features
 
-### Sports
-- `GET /api/v1/sports/events` - Get sports events
-- `GET /api/v1/sports/events/:id/markets` - Get event markets
-- `POST /api/v1/sports/bets` - Place bet
+- **Authentication**: JWT-based with refresh tokens
+- **Authorization**: Role-based access control
+- **Input Validation**: Zod schema validation
+- **Rate Limiting**: Request throttling
+- **CORS**: Cross-origin resource sharing
+- **Helmet**: Security headers
+- **Password Hashing**: bcrypt with configurable rounds
 
-### Poker
-- `GET /api/v1/poker/rooms` - Get poker rooms
-- `POST /api/v1/poker/rooms` - Create poker room
-- `POST /api/v1/poker/tables/:id/join` - Join poker table
-
-## Security Features
-
-- **Input Validation**: Zod schemas for all endpoints
-- **Rate Limiting**: Per-IP and per-user limits
-- **CORS Protection**: Configurable CORS policies
-- **Helmet Security**: Security headers
-- **SQL Injection Prevention**: Prisma ORM
-- **XSS Protection**: Input sanitization
-- **Audit Logging**: Complete operation tracking
-
-## Performance
-
-- **Database Optimization**: Indexed queries, connection pooling
-- **Caching**: Redis for frequently accessed data
-- **Compression**: Gzip compression for responses
-- **WebSocket Optimization**: Message batching and compression
-
-## Monitoring
-
-- **Health Checks**: `/health` endpoint
-- **Logging**: Winston with multiple transports
-- **Error Tracking**: Comprehensive error handling
-- **Metrics**: Request/response logging
-
-## Contributing
+## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-## License
+### Development Guidelines
+- Follow TypeScript best practices
+- Write comprehensive tests
+- Update documentation
+- Follow the existing code style
+- Ensure all tests pass
 
-MIT License - see LICENSE file for details.
+## 📄 License
 
-## Support
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-For support and questions, please contact the development team.
+## 🆘 Support
+
+For support and questions:
+- Create an issue in the repository
+- Check the [troubleshooting guide](docs/TROUBLESHOOTING.md)
+- Review the API documentation
+
+## 🔄 Changelog
+
+### v1.0.0
+- Initial release
+- Core CRUD operations
+- JWT authentication
+- Wallet system
+- Casino games (Slots)
+- Session management
+- Docker support
+- Comprehensive testing
+- API documentation
+
+---
+
+**Built with ❤️ using ExpressJS, TypeScript, PostgreSQL, and Redis**
