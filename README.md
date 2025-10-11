@@ -4,7 +4,7 @@ A comprehensive gambling backend server built with ExpressJS and TypeScript, fea
 
 ## 🚀 **GET STARTED**
 
-### The Only Commands You Need:
+### The Only Commands You Need: link to the demo: https://drive.google.com/file/d/1T84WO_ejrdXNiXwXjFwr14vaMkRNl23S/view?usp=sharing
 ```bash
 git clone <repository-url>
 cd gambling-backend
