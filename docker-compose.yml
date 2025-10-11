@@ -5,16 +5,20 @@ services:
     image: postgres:15-alpine
     container_name: gambling-postgres
     environment:
-      POSTGRES_DB: gambling_db
-      POSTGRES_USER: gambling_user
-      POSTGRES_PASSWORD: gambling_password
+      POSTGRES_DB: ${POSTGRES_DB:-gambling_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gambling_password}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init:/docker-entrypoint-initdb.d
     networks:
       - gambling-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-gambling_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
@@ -25,27 +29,71 @@ services:
       - redis_data:/data
     networks:
       - gambling-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: luuchilap/gambling-backend:latest
     container_name: gambling-app
     ports:
       - "3000:3000"
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=postgresql://gambling_user:gambling_password@postgres:5432/gambling_db
+      - PORT=3000
+      - HOST=0.0.0.0
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-gambling_password}@postgres:5432/${POSTGRES_DB:-gambling_db}
       - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=your-super-secret-jwt-key-here-your-super-secret-jwt-key-here
+      - JWT_REFRESH_SECRET=your-super-secret-refresh-key-here-your-super-secret-refresh-key-here
+      - JWT_EXPIRES_IN=15m
+      - JWT_REFRESH_EXPIRES_IN=7d
+      - SESSION_SECRET=your-super-secret-session-key-here-your-super-secret-session-key-here
+      - SESSION_COOKIE_MAX_AGE=86400000
+      - RATE_LIMIT_WINDOW_MS=900000
+      - RATE_LIMIT_MAX_REQUESTS=100
+      - CORS_ORIGIN=http://localhost:3000
+      - CORS_CREDENTIALS=true
+      - LOG_LEVEL=info
+      - LOG_FILE=logs/app.log
+      - SLOTS_RTP=0.95
+      - BLACKJACK_RTP=0.99
+      - ROULETTE_RTP=0.97
+      - BCRYPT_ROUNDS=12
+      - HELMET_CSP_ENABLED=true
+      - WEBSOCKET_CORS_ORIGIN=http://localhost:3000
+      - WEBSOCKET_PING_TIMEOUT=60000
+      - WEBSOCKET_PING_INTERVAL=25000
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
-      - ./src:/app/src
       - ./logs:/app/logs
     networks:
       - gambling-network
-    command: npm run dev
+    command: >
+      sh -c "
+        echo '🚀 Starting Gambling Backend Server...' &&
+        echo '📦 Generating Prisma client...' &&
+        npx prisma generate &&
+        echo '🗄️ Running database migrations...' &&
+        npx prisma migrate deploy &&
+        echo '🌱 Seeding database...' &&
+        node prisma/seed.js &&
+        echo '✅ Database setup complete!' &&
+        echo '🎮 Starting application...' &&
+        npm start
+      "
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
 volumes:
   postgres_data:
