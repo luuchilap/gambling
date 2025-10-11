@@ -80,8 +80,8 @@ services:
         echo '🚀 Starting Gambling Backend Server...' &&
         echo '📦 Generating Prisma client...' &&
         npx prisma generate &&
-        echo '🗄️ Running database migrations...' &&
-        npx prisma migrate deploy &&
+        echo '🗄️ Resetting database migrations...' &&
+        npx prisma migrate reset --force &&
         echo '🌱 Seeding database...' &&
         node prisma/seed.js &&
         echo '✅ Database setup complete!' &&
