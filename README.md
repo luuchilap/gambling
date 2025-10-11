@@ -2,18 +2,13 @@
 
 A comprehensive gambling backend server built with ExpressJS and TypeScript, featuring casino games, sports betting, poker room, and user management with JWT authentication.
 
-## 🚀 **GET STARTED IN 30 SECONDS**
-
-**✅ Zero configuration required**  
-**✅ Database automatically set up**  
-**✅ Test users created automatically**  
-**✅ Ready to test immediately**
+## 🚀 **GET STARTED**
 
 ### The Only Commands You Need:
 ```bash
 git clone <repository-url>
 cd gambling-backend
-docker-compose up -d --build
+docker-compose up -d
 ```
 
 ### Then Test It:
@@ -155,8 +150,9 @@ The service provides a full set of **CRUD (Create, Read, Update, Delete)** opera
 Your Docker Compose setup automatically handles:
 - ✅ **PostgreSQL database** - Starts and configures itself
 - ✅ **Redis cache** - Starts and connects automatically  
-- ✅ **Database migrations** - Runs automatically on startup
-- ✅ **Test data seeding** - Creates admin and player users
+- ✅ **Pre-built application** - Pulls from Docker Hub (no building)
+- ✅ **Database migrations** - Resets and runs automatically on startup
+- ✅ **Test data seeding** - Creates admin and player users with proper passwords
 - ✅ **All networking** - Services talk to each other automatically
 - ✅ **Environment variables** - All pre-configured with sensible defaults
 
@@ -168,8 +164,8 @@ Your Docker Compose setup automatically handles:
 
 1. **PostgreSQL** starts with the gambling database
 2. **Redis** starts for session management  
-3. **Application** builds and starts
-4. **Database migrations** run automatically
+3. **Application** pulls from Docker Hub (no building needed)
+4. **Database migrations** reset and run automatically
 5. **Test data** is seeded (admin and player users)
 6. **API server** starts on port 3000
 
@@ -183,7 +179,7 @@ cd gambling-backend
 
 **Step 2: Start everything**
 ```bash
-docker-compose up -d --build
+docker-compose up -d
 ```
 
 **Step 3: Check it's working**
@@ -218,25 +214,13 @@ The database is automatically seeded with test users:
 - Role: PLAYER
 - Balance: $1,000 + $100 bonus
 
-## 🛠️ Alternative: Pre-built Docker Image
+## 🎯 **Current Setup Summary**
 
-If you prefer to use the pre-built image (requires separate PostgreSQL and Redis):
-
-```bash
-# Pull the image
-docker pull luuchilap/gambling-backend:3
-
-# Run with environment variables
-docker run -p 3000:3000 \
-  -e DATABASE_URL="postgresql://postgres:password@host.docker.internal:5432/gambling_db" \
-  -e REDIS_URL="redis://host.docker.internal:6379" \
-  -e JWT_SECRET="your-super-secret-jwt-key-here-your-super-secret-jwt-key-here" \
-  -e JWT_REFRESH_SECRET="your-super-secret-refresh-key-here-your-super-secret-refresh-key-here" \
-  -e SESSION_SECRET="your-super-secret-session-key-here-your-super-secret-session-key-here" \
-  luuchilap/gambling-backend:3
-```
-
-**Note:** This method requires you to run PostgreSQL and Redis separately.
+**✅ Pre-built Docker Image**: `luuchilap/gambling-backend:latest`  
+**✅ Automatic Database Setup**: PostgreSQL + Redis + Migrations + Seeding  
+**✅ Zero Configuration**: Just clone and run  
+**✅ Test Users Ready**: Admin and Player accounts with proper passwords  
+**✅ API Documentation**: Swagger UI at `/api-docs`
 
 ## 🧪 Quick Test
 
@@ -277,7 +261,7 @@ docker-compose logs -f app
 
 # Restart everything
 docker-compose down
-docker-compose up -d --build
+docker-compose up -d
 ```
 
 ### If you can't access localhost:3000:
@@ -288,9 +272,17 @@ docker-compose up -d --build
 
 ### If database errors occur:
 ```bash
-# Reset everything
+# Reset everything (this will clear all data)
 docker-compose down -v
-docker-compose up -d --build
+docker-compose up -d
+```
+
+### If migration errors occur:
+The setup automatically handles migration issues by resetting the database. If you still see errors:
+```bash
+# Force pull the latest image
+docker-compose pull
+docker-compose up -d
 ```
 
 **Still having issues?** The Docker Compose setup handles everything automatically, so most problems are solved by restarting the containers.
