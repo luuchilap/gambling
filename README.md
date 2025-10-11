@@ -1,6 +1,36 @@
-# Gambling Backend Server
+# 🎰 Gambling Backend Server
 
 A comprehensive gambling backend server built with ExpressJS and TypeScript, featuring casino games, sports betting, poker room, and user management with JWT authentication.
+
+## 🚀 **GET STARTED IN 30 SECONDS**
+
+**✅ Zero configuration required**  
+**✅ Database automatically set up**  
+**✅ Test users created automatically**  
+**✅ Ready to test immediately**
+
+### The Only Commands You Need:
+```bash
+git clone <repository-url>
+cd gambling-backend
+docker-compose up -d --build
+```
+
+### Then Test It:
+```bash
+curl http://localhost:3000/health
+# Open Swagger UI: http://localhost:3000/api-docs
+```
+
+### Login Credentials:
+- **Admin**: `admin@gambling.com` / `admin123`
+- **Player**: `player@test.com` / `player123`
+
+**That's it! Your gambling backend is running! 🎉**
+
+---
+
+**Need more details?** Keep reading below for comprehensive documentation.
 
 ## ✅ Core Project Requirements & Achievement
 
@@ -112,254 +142,158 @@ The service provides a full set of **CRUD (Create, Read, Update, Delete)** opera
 - **Documentation**: OpenAPI/Swagger documentation
 - **Docker Support**: Multi-stage Docker build for production deployment
 
-## 📋 Prerequisites
+## 📋 What You Need
 
-- Node.js >= 18.0.0
-- npm >= 8.0.0
-- PostgreSQL >= 13
-- Redis >= 6
-- Docker (optional, for containerized deployment)
+**Only 2 things required:**
+1. **Docker** (with Docker Compose)
+2. **Git** (to clone the repository)
 
-## 🛠️ Installation & Setup
+**That's it!** No database setup, no environment configuration, no manual installation needed.
 
-> **⚠️ Important Note**: Due to potential inconsistencies in local development environments (Windows networking, firewall, port conflicts), we recommend using Docker for a consistent experience. You can either build your own Docker image locally or pull our pre-built image from Docker Hub.
+## 🎯 Why This is So Easy
 
-### Option A: Docker Deployment (Recommended)
-Skip to the [Docker Deployment](#-docker-deployment) section below for the easiest setup.
+Your Docker Compose setup automatically handles:
+- ✅ **PostgreSQL database** - Starts and configures itself
+- ✅ **Redis cache** - Starts and connects automatically  
+- ✅ **Database migrations** - Runs automatically on startup
+- ✅ **Test data seeding** - Creates admin and player users
+- ✅ **All networking** - Services talk to each other automatically
+- ✅ **Environment variables** - All pre-configured with sensible defaults
 
-### Option B: Local Development Setup
+## 🚀 **EASIEST WAY: Docker Compose (Recommended)**
 
-### 1. Clone the Repository
+**This is the only method you need!** Everything else is automatic.
+
+### What Happens When You Run It
+
+1. **PostgreSQL** starts with the gambling database
+2. **Redis** starts for session management  
+3. **Application** builds and starts
+4. **Database migrations** run automatically
+5. **Test data** is seeded (admin and player users)
+6. **API server** starts on port 3000
+
+### Step-by-Step Instructions
+
+**Step 1: Clone the repository**
 ```bash
 git clone <repository-url>
-cd gambling-backend-server
+cd gambling-backend
 ```
 
-### 2. Install Dependencies
+**Step 2: Start everything**
 ```bash
-npm install
+docker-compose up -d --build
 ```
 
-### 3. Environment Configuration
-Copy the example environment file and configure your settings:
+**Step 3: Check it's working**
 ```bash
-cp env.example .env
+# Check health
+curl http://localhost:3000/health
+
+# Check status
+docker-compose ps
 ```
 
-Edit `.env` with your configuration:
-```env
-# Database Configuration
-DATABASE_URL="postgresql://username:password@localhost:5432/gambling_db"
-REDIS_URL="redis://localhost:6379"
+**Step 4: Access the application**
+- **Swagger UI (Test APIs)**: http://localhost:3000/api-docs
+- **API Server**: http://localhost:3000/api/v1
+- **Health Check**: http://localhost:3000/health
 
-# Server Configuration
-NODE_ENV="development"
-PORT=3000
-HOST="localhost"
+**That's it! No configuration needed! 🎉**
 
-# JWT Configuration
-JWT_SECRET="your-super-secret-jwt-key-here-your-super-secret-jwt-key-here"
-JWT_REFRESH_SECRET="your-super-secret-refresh-key-here-your-super-secret-refresh-key-here"
-JWT_EXPIRES_IN="15m"
-JWT_REFRESH_EXPIRES_IN="7d"
+## 🔑 Test Credentials
 
+The database is automatically seeded with test users:
 
-# Session Configuration
-SESSION_SECRET="your-super-secret-session-key-here-your-super-secret-session-key-here"
-SESSION_COOKIE_MAX_AGE=86400000
+**Admin User:**
+- Email: `admin@gambling.com`
+- Password: `admin123`
+- Role: ADMIN
+- Balance: $10,000
 
-# Rate Limiting
-RATE_LIMIT_WINDOW_MS=900000
-RATE_LIMIT_MAX_REQUESTS=100
+**Test Player:**
+- Email: `player@test.com` 
+- Password: `player123`
+- Role: PLAYER
+- Balance: $1,000 + $100 bonus
 
-# CORS Configuration
-CORS_ORIGIN="http://localhost:3000"
-CORS_CREDENTIALS=true
+## 🛠️ Alternative: Pre-built Docker Image
 
-# Logging
-LOG_LEVEL="info"
-LOG_FILE="logs/app.log"
+If you prefer to use the pre-built image (requires separate PostgreSQL and Redis):
 
-# Game Configuration
-SLOTS_RTP=0.95
-BLACKJACK_RTP=0.99
-ROULETTE_RTP=0.97
-
-# Security
-BCRYPT_ROUNDS=12
-HELMET_CSP_ENABLED=true
-
-# WebSocket Configuration
-WEBSOCKET_CORS_ORIGIN="http://localhost:3000"
-WEBSOCKET_PING_TIMEOUT=60000
-WEBSOCKET_PING_INTERVAL=25000
-```
-
-### 4. Database Setup (PostgreSQL with Prisma ORM)
-
-Our backend connects to a **PostgreSQL database** for robust data persistence, utilizing **Prisma ORM** for type-safe database operations.
-
-#### Database Schema Overview
-- **Users**: Authentication, profiles, roles, KYC status
-- **Wallets**: Balance management, transaction tracking
-- **Transactions**: Financial operations with audit trails
-- **Sessions**: Active user sessions with Redis integration
-- **Casino Games**: Game history and results
-- **Audit Logs**: System activity tracking
-
-#### Setup Commands
 ```bash
-# Generate Prisma client
-npm run db:generate
-
-# Run database migrations
-npm run db:migrate
-
-# Seed the database (optional)
-npm run db:seed
-```
-
-#### Database Features
-- **Type Safety**: Prisma generates TypeScript types from schema
-- **Migrations**: Version-controlled database schema changes
-- **Relationships**: Proper foreign key relationships between entities
-- **Transactions**: Atomic operations for financial data integrity
-- **Connection Pooling**: Efficient database connection management
-
-### 5. Start the Application
-
-#### Development Mode
-```bash
-npm run dev
-```
-
-#### Production Mode
-```bash
-npm run build
-npm start
-```
-
-The server will be available at `http://localhost:3000`
-
-### Troubleshooting Local Development
-If you encounter issues accessing `localhost:3000` locally:
-
-1. **Check if the server is running**: Look for "Server running on http://0.0.0.0:3000" in the console
-2. **Try different URLs**: `http://127.0.0.1:3000/health` or `http://localhost:3000/health`
-3. **Check Windows Firewall**: Temporarily disable Windows Firewall to test
-4. **Port conflicts**: Ensure no other service is using port 3000
-5. **Browser issues**: Try a different browser or incognito mode
-
-**If local development continues to have issues, we strongly recommend using Docker instead.**
-
-## 🐳 Docker Deployment
-
-### Option 1: Pull Pre-built Image from Docker Hub (Recommended)
-
-#### Pull the Image
-```bash
+# Pull the image
 docker pull luuchilap/gambling-backend:3
-```
 
-#### Run with Docker
-```bash
-# Using environment file
-docker run -p 3000:3000 --env-file ./.env luuchilap/gambling-backend:3
-
-# With environment overrides
+# Run with environment variables
 docker run -p 3000:3000 \
-  -e HOST=0.0.0.0 \
-  -e DATABASE_URL="postgresql://username:password@host.docker.internal:5432/gambling_db" \
+  -e DATABASE_URL="postgresql://postgres:password@host.docker.internal:5432/gambling_db" \
   -e REDIS_URL="redis://host.docker.internal:6379" \
+  -e JWT_SECRET="your-super-secret-jwt-key-here-your-super-secret-jwt-key-here" \
+  -e JWT_REFRESH_SECRET="your-super-secret-refresh-key-here-your-super-secret-refresh-key-here" \
+  -e SESSION_SECRET="your-super-secret-session-key-here-your-super-secret-session-key-here" \
   luuchilap/gambling-backend:3
-
-# Run in background (detached mode)
-docker run -d -p 3000:3000 --env-file ./.env --name gambling-backend luuchilap/gambling-backend:3
 ```
 
-#### Quick Start with Docker Hub Image
-1. **Pull the image**:
-   ```bash
-   docker pull luuchilap/gambling-backend:3
-   ```
+**Note:** This method requires you to run PostgreSQL and Redis separately.
 
-2. **Configure your environment**:
-   ```bash
-   cp env.example .env
-   # Edit .env with your database and Redis settings
-   ```
+## 🧪 Quick Test
 
-3. **Run the container**:
-   ```bash
-   docker run -p 3000:3000 --env-file ./.env luuchilap/gambling-backend:3
-   ```
+### Option 1: Swagger UI (Easiest)
+**Open in browser**: http://localhost:3000/api-docs
+- Interactive API testing interface
+- Try all endpoints directly in the browser
+- Use test credentials: `player@test.com` / `player123`
 
-4. **Access the application**:
-   - API: `http://localhost:3000/api/v1`
-   - Health check: `http://localhost:3000/health`
-
-### Option 2: Build Docker Image Locally
-
-#### Build Docker Image
+### Option 2: Command Line
 ```bash
-docker build -t gambling-backend:latest .
+# Health check
+curl http://localhost:3000/health
+
+# Test login
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"player@test.com","password":"player123"}'
 ```
 
-#### Run with Docker
+### Option 3: Postman
+1. Import: `postman/Gambling-Backend-API.postman_collection.json`
+2. Set base URL: `http://localhost:3000`
+3. Use test credentials above
+
+## 🔧 Troubleshooting
+
+### If the app won't start:
 ```bash
-# Using environment file
-docker run -p 3000:3000 --env-file ./.env gambling-backend:latest
+# Check if Docker is running
+docker --version
 
-# With environment overrides
-docker run -p 3000:3000 \
-  -e HOST=0.0.0.0 \
-  -e DATABASE_URL="postgresql://username:password@host.docker.internal:5432/gambling_db" \
-  -e REDIS_URL="redis://host.docker.internal:6379" \
-  gambling-backend:latest
+# Check container status
+docker-compose ps
+
+# View logs
+docker-compose logs -f app
+
+# Restart everything
+docker-compose down
+docker-compose up -d --build
 ```
 
-### Docker Compose (Recommended)
-Create `docker-compose.yml`:
-```yaml
-version: '3.8'
-services:
-  postgres:
-    image: postgres:15
-    environment:
-      POSTGRES_DB: gambling_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+### If you can't access localhost:3000:
+1. Wait 1-2 minutes for everything to start
+2. Check if port 3000 is free: `netstat -an | findstr :3000`
+3. Try: `http://127.0.0.1:3000/health`
+4. Check Windows Firewall settings
 
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
-  app:
-    image: luuchilap/gambling-backend:3  # Using Docker Hub image
-    ports:
-      - "3000:3000"
-    environment:
-      - DATABASE_URL=postgresql://postgres:password@postgres:5432/gambling_db
-      - REDIS_URL=redis://redis:6379
-      - NODE_ENV=production
-      - HOST=0.0.0.0
-    depends_on:
-      - postgres
-      - redis
-
-volumes:
-  postgres_data:
-```
-
-Run with Docker Compose:
+### If database errors occur:
 ```bash
-docker-compose up -d
+# Reset everything
+docker-compose down -v
+docker-compose up -d --build
 ```
+
+**Still having issues?** The Docker Compose setup handles everything automatically, so most problems are solved by restarting the containers.
 
 ## 📚 API Documentation
 

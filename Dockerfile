@@ -19,12 +19,12 @@ COPY . .
 RUN npx prisma generate
 RUN npm run build
 
-# Prune devDependencies for smaller runtime image
+# Prune devDependencies for smaller runtime image (but keep ts-node for seeding)
 FROM base AS prune
 WORKDIR /app
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/node_modules ./node_modules
-RUN npm prune --omit=dev
+RUN npm prune --omit=dev && npm install ts-node tsconfig-paths --save-dev && npm install @types/node --save-dev
 
 # Runtime stage
 FROM node:18-alpine AS runner
