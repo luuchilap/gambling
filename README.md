@@ -8,7 +8,7 @@ A comprehensive gambling backend server built with ExpressJS and TypeScript, fea
 ```bash
 git clone <repository-url>
 cd gambling-backend
-docker-compose up -d
+docker-compose up
 ```
 
 ### Then Test It:
