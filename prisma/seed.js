@@ -10,7 +10,14 @@ async function main() {
   const adminPassword = await bcrypt.hash('admin123', 12);
   const admin = await prisma.user.upsert({
     where: { email: 'admin@gambling.com' },
-    update: {},
+    update: {
+      passwordHash: adminPassword,
+      role: 'ADMIN',
+      status: 'ACTIVE',
+      isEmailVerified: true,
+      isKycVerified: true,
+      kycStatus: 'APPROVED',
+    },
     create: {
       email: 'admin@gambling.com',
       username: 'admin',
@@ -31,7 +38,14 @@ async function main() {
   const playerPassword = await bcrypt.hash('player123', 12);
   const player = await prisma.user.upsert({
     where: { email: 'player@test.com' },
-    update: {},
+    update: {
+      passwordHash: playerPassword,
+      role: 'PLAYER',
+      status: 'ACTIVE',
+      isEmailVerified: true,
+      isKycVerified: true,
+      kycStatus: 'APPROVED',
+    },
     create: {
       email: 'player@test.com',
       username: 'testplayer',
