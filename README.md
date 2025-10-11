@@ -1,6 +1,6 @@
 # Gambling Backend Server
 
-A comprehensive gambling backend server built with ExpressJS and TypeScript, featuring casino games, sports betting, poker room, and user management with JWT authentication and OAuth2 integration.
+A comprehensive gambling backend server built with ExpressJS and TypeScript, featuring casino games, sports betting, poker room, and user management with JWT authentication.
 
 ## ✅ Core Project Requirements & Achievement
 
@@ -65,7 +65,6 @@ The service provides a full set of **CRUD (Create, Read, Update, Delete)** opera
 #### **Security & Authentication**
 - JWT-based authentication with refresh tokens
 - Role-Based Access Control (RBAC) with ADMIN, OPERATOR, PLAYER roles
-- OAuth2 integration ready for Google and Facebook
 - Redis-based session management
 - Rate limiting and CORS protection
 
@@ -96,7 +95,6 @@ The service provides a full set of **CRUD (Create, Read, Update, Delete)** opera
 ### Core Functionalities
 - **CRUD Operations**: Complete Create, Read, Update, Delete interfaces for all resources
 - **Authentication**: JWT-based authentication with Role-Based Access Control (RBAC)
-- **OAuth2 Integration**: Google and Facebook social login
 - **Session Management**: Redis-based session handling with refresh tokens
 - **Database Integration**: PostgreSQL with Prisma ORM for data persistence
 
@@ -165,11 +163,6 @@ JWT_REFRESH_SECRET="your-super-secret-refresh-key-here-your-super-secret-refresh
 JWT_EXPIRES_IN="15m"
 JWT_REFRESH_EXPIRES_IN="7d"
 
-# OAuth2 Configuration
-GOOGLE_CLIENT_ID="your-google-client-id"
-GOOGLE_CLIENT_SECRET="your-google-client-secret"
-FACEBOOK_APP_ID="your-facebook-app-id"
-FACEBOOK_APP_SECRET="your-facebook-app-secret"
 
 # Session Configuration
 SESSION_SECRET="your-super-secret-session-key-here-your-super-secret-session-key-here"
@@ -812,7 +805,6 @@ src/
 Ensure all required environment variables are set in production:
 - Database connection strings
 - JWT secrets (minimum 32 characters)
-- OAuth2 credentials
 - Redis connection
 - Security settings
 
